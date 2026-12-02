@@ -259,10 +259,23 @@ def wait_for_deployment(commit):
             with urllib.request.urlopen(request, timeout=20) as response:
                 runs = json.load(response)["workflow_runs"]
             pages_runs = [item for item in runs if item["name"] == "pages build and deployment"]
+            completed = False
             if pages_runs and pages_runs[0]["status"] == "completed":
                 deployment = pages_runs[0]
                 if deployment["conclusion"] != "success":
                     raise RuntimeError("GitHub Pages 部署失败，请查看仓库 Actions 中的运行记录")
+                completed = True
+            elif not pages_runs:
+                # Legacy Pages builds can finish before the Actions filter indexes their run.
+                builds_url = API_URL.removesuffix("/actions/runs") + "/pages/builds/latest"
+                builds_request = urllib.request.Request(builds_url, headers=headers)
+                with urllib.request.urlopen(builds_request, timeout=20) as response:
+                    build = json.load(response)
+                if build.get("commit") == commit:
+                    if build.get("status") == "errored":
+                        raise RuntimeError("GitHub Pages 部署失败，请查看仓库 Pages 构建记录")
+                    completed = build.get("status") == "built"
+            if completed:
                 with urllib.request.urlopen(SITE_URL, timeout=30) as response:
                     if response.status != 200:
                         raise RuntimeError("部署已完成，网站访问检查尚未通过")
