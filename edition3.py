@@ -30,6 +30,8 @@ def flower_shape(kind="blue", color="#84def9", center="#0636ce"):
 def apply_scrapbook_shell(page, slug, is_project):
     resume = slug == "resume"
     dark = slug in ("ai-game", "dual-screen")
+    if dark:
+        page = re.sub(r'<div class="detail-top">.*?</div>', "", page, count=1, flags=re.S)
     nav = render_navigation("about" if resume else "work" if is_project else "")
     footer = render_footer()
 
