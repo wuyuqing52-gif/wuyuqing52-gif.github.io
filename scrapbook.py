@@ -1,16 +1,16 @@
 """Render the scrapbook-style portfolio homepage."""
 
 from hashlib import sha256
+from html import escape
 from pathlib import Path
 
 DIST = Path(__file__).parent / "dist"
 
 FEATURED = (
-    ("ai-game", "卡牌游戏产品设计", "从世界观到界面体验，打造沉浸式游戏产品", "游戏产品", "scrapbook/card-paper-cover", None),
-    ("ai-review", "AI 设计助手", "让创作更高效，让灵感随时发生", "AI 工具", "scrapbook/review-paper-cover", None),
-    ("dual-screen", "直播双屏项目", "打通内容与互动，探索新的直播体验", "直播体验", "edition3/dual-desktop", "edition3/dual-phone"),
-    ("spring-gala", "抖音游戏新春会", "从创意策划到落地执行，打造节日氛围与用户互动", "活动设计", "edition3/spring-main", "edition3/spring-detail"),
-    ("game-events", "游戏赛事", "围绕选手评分与自建赛，打磨观众参与和主播配置体验", "赛事体验", "edition3/events-desktop", "edition3/events-phone"),
+    ("dual-screen", "游戏直播间框架探索", "直播体验", "live-framework/cover-desktop-full-user", "live-framework/cover-phone-user"),
+    ("ai-game", "卡牌游戏产品设计", "游戏产品", "scrapbook/card-paper-cover", None),
+    ("ai-review", "AI 设计助手", "AI 工具", "scrapbook/review-paper-cover", None),
+    ("spring-gala", "抖音游戏新春会", "活动设计", "edition3/spring-main", "edition3/spring-detail"),
 )
 EMAIL = "435456341@qq.com"
 
@@ -33,14 +33,15 @@ def photo(name, caption, alt, eager=False):
     </figure>'''
 
 
-def project_card(featured):
-    slug, title, summary, category, cover, detail = featured
+def project_card(featured, project):
+    slug, title, category, cover, detail = featured
+    tags = "".join(f"<li>{escape(tag)}</li>" for tag in project["tags"])
     detail_image = (
         f'\n            <img class="project-detail" src="/assets/{detail}.webp" alt="" loading="lazy" decoding="async">'
         if detail else ""
     )
     return f'''<article class="project" id="project-{slug}">
-      <a class="project-link" href="/work/{slug}.html" aria-labelledby="title-{slug}" aria-describedby="summary-{slug}">
+      <a class="project-link" href="/work/{slug}.html" aria-labelledby="title-{slug}" aria-describedby="tags-{slug}">
         <div class="project-folder">
           <div class="folder-tab">{category}</div>
           <div class="project-art" aria-hidden="true">
@@ -49,7 +50,7 @@ def project_card(featured):
         </div>
         <div class="project-copy">
           <h3 id="title-{slug}">{title}</h3>
-          <p id="summary-{slug}">{summary}</p>
+          <ul class="project-tags" id="tags-{slug}" aria-label="项目关键词">{tags}</ul>
         </div>
       </a>
     </article>'''
@@ -101,8 +102,8 @@ def selection_controls():
     return f'<span class="frame-handles">{handles}{corners}</span>'
 
 
-def render_scrapbook(origin):
-    cards = "".join(project_card(item) for item in FEATURED)
+def render_scrapbook(origin, projects):
+    cards = "".join(project_card(item, projects[item[0]]) for item in FEATURED)
     return f'''<!doctype html>
 <html lang="zh-CN">
 <head>

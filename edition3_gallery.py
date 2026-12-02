@@ -3,7 +3,7 @@ from html import escape
 from math import ceil
 
 
-PROJECT_ORDER = ("ai-game", "ai-review", "dual-screen", "spring-gala", "game-link", "game-events")
+PROJECT_ORDER = ("dual-screen", "ai-game", "ai-review", "spring-gala", "game-link", "game-events")
 
 
 def selected_projects(content):
@@ -12,6 +12,7 @@ def selected_projects(content):
         "spring-gala": {
             "slug": "spring-gala", "title": "抖音游戏新春会",
             "headline": "跨界参与强视觉运营活动设计",
+            "tags": ["活动策划", "视觉设计", "互动体验"],
             "summary": "独立负责年度作者活动页设计，深度参与新春会主会场“抓马”打投榜单、许愿池等设计工作。",
         },
         "game-link": {
@@ -22,6 +23,7 @@ def selected_projects(content):
         "game-events": {
             "slug": "game-events", "title": "游戏赛事",
             "headline": "选手评分与自建赛",
+            "tags": ["选手评分", "自建赛事", "参与体验"],
             "summary": "围绕选手评分与自建赛，呈现观众参与和主播配置的赛事体验。",
         },
     })

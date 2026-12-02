@@ -3,13 +3,13 @@ from html import escape
 import json
 from pathlib import Path
 import re
-from scrapbook import render_footer, render_navigation, render_scrapbook
+from scrapbook import asset_url, render_footer, render_navigation, render_scrapbook
 from edition3_gallery import PROJECT_ORDER, selected_projects, project_gallery, image_preview
 
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
-VISIBLE_PROJECT_ORDER = tuple(slug for slug in PROJECT_ORDER if slug != "game-link")
+VISIBLE_PROJECT_ORDER = tuple(slug for slug in PROJECT_ORDER if slug not in ("game-link", "game-events"))
 
 
 FLOWER_PATHS = {
@@ -29,7 +29,7 @@ def flower_shape(kind="blue", color="#84def9", center="#0636ce"):
 
 def apply_scrapbook_shell(page, slug, is_project):
     resume = slug == "resume"
-    dark = slug == "ai-game"
+    dark = slug in ("ai-game", "dual-screen")
     nav = render_navigation("about" if resume else "work" if is_project else "")
     footer = render_footer()
 
@@ -68,8 +68,12 @@ def apply_scrapbook_shell(page, slug, is_project):
         page,
         count=1,
     )
-    styles = '<link rel="stylesheet" href="/scrapbook.css"><link rel="stylesheet" href="/scrapbook-pages.css">'
-    return page.replace(styles, "").replace('</head>', styles + '</head>', 1)
+    page = re.sub(r'<link rel="stylesheet" href="/scrapbook(?:-pages)?\.css(?:\?[^"]*)?">', "", page)
+    styles = (
+        f'<link rel="stylesheet" href="{asset_url("scrapbook.css")}">'
+        f'<link rel="stylesheet" href="{asset_url("scrapbook-pages.css")}">'
+    )
+    return page.replace('</head>', styles + '</head>', 1)
 
 
 def render_case_mast(match):
@@ -91,7 +95,7 @@ def build_edition3():
     projects = selected_projects(content)
     assets = json.loads((ROOT / "edition3-assets.json").read_text())
     figma_boards = json.loads((ROOT / "edition3-figma.json").read_text())
-    (DIST / "index.html").write_text(render_scrapbook(origin))
+    (DIST / "index.html").write_text(render_scrapbook(origin, projects))
     # Case demos keep their original scripts and receive the third-edition shell.
     for path in [*sorted((DIST / "work").glob("*.html")), DIST / "resume.html", DIST / "404.html"]:
         page = path.read_text().replace('content="#101210"', 'content="#f7f5ef"')
@@ -108,7 +112,9 @@ def build_edition3():
         page = head(project["title"] + ' · Yuki Design', project["summary"], '/work/' + slug + '.html').replace('https://yuki-design.yuki3316950442.chatgpt.site', origin)
         page = page.replace('</head>', '<link rel="stylesheet" href="/edition3.css?v=figma-20261114"><script src="/edition3.js?v=flower-stop" defer></script></head>')
         page = page.replace('<body id="top">', '<body id="top" class="edition-three e3-case">')
-        page += f'<main class="wrap detail" id="main"><a class="back-link" href="/#project-{slug}">返回作品</a><h1>{escape(project["title"])}</h1><p class="case-lead">{escape(project["summary"])}</p>{project_gallery(project, assets, figma_boards)}</main>' + image_preview() + '</body></html>'
+        tags = " · ".join(escape(tag) for tag in project.get("tags", []))
+        metadata = f'<p class="detail-meta">{tags}</p>' if tags else ""
+        page += f'<main class="wrap detail" id="main"><a class="back-link" href="/#project-{slug}">返回作品</a><h1>{escape(project["title"])}</h1>{metadata}<p class="case-lead">{escape(project["summary"])}</p>{project_gallery(project, assets, figma_boards)}</main>' + image_preview() + '</body></html>'
         (DIST / 'work' / f'{slug}.html').write_text(page)
 
     for slug in PROJECT_ORDER:
@@ -131,12 +137,15 @@ def build_edition3():
             end = page.index('</main>', start)
             page = page[:start] + (ROOT / "dual-screen-case.html").read_text() + page[end:]
             page = re.sub(r'<p class="case-lead">.*?</p>', '', page, flags=re.S)
-            page = page.replace('<body id="top" class="edition-three e3-case">', '<body id="top" class="edition-three e3-case dual-screen-case">')
-            page = re.sub(r'<h1>.*?</h1>', '<h1>提升游戏直播开看播体验</h1>', page, count=1, flags=re.S)
-            page = re.sub(r'<div class="detail-top">.*?</div>', '', page, flags=re.S)
-            page = re.sub(r'<p class="detail-meta">.*?</p>', '', page, flags=re.S)
-            page = page.replace('直播双屏项目 · Yuki Design', '提升游戏直播开看播体验 · Yuki Design')
-            page = page.replace('</head>', '<link rel="stylesheet" href="/dual-screen-case.css"></head>')
+            page = page.replace('class="edition-three e3-case"', 'class="edition-three e3-case e3-card-dark live-framework-case"')
+            framework_assets = (
+                '<link rel="stylesheet" href="/card-dark.css?v=taro-radial">'
+                '<link rel="stylesheet" href="/card-story.css?v=20261121-latest">'
+                f'<link rel="stylesheet" href="{asset_url("live-framework.css")}">'
+                f'<script src="{asset_url("live-framework.js")}" defer></script>'
+                f'<script src="{asset_url("card-story.js")}" defer></script>'
+            )
+            page = page.replace('</head>', framework_assets + '</head>')
         page = re.sub(r'<section class="case-assets">.*?</section>', '', page, flags=re.S)
         if 'id="art-lightbox"' not in page:
             page = page.replace('</body>', image_preview() + '</body>')
