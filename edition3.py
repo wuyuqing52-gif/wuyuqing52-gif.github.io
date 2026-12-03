@@ -131,6 +131,11 @@ def build_edition3():
             end = page.index('</main>', start)
             story = (ROOT / "card-story.html").read_text()
             page = page[:start] + story + page[end:]
+        elif slug == "spring-gala":
+            start = page.index('<div class="art-gallery figma-gallery">')
+            end = page.index('</main>', start)
+            page = page[:start] + (ROOT / "annual-authors-case.html").read_text() + page[end:]
+            page = page.replace('</head>', '<link rel="stylesheet" href="/annual-authors.css?v=figma-revision-3"></head>')
         elif slug == "ai-review":
             page = re.sub(r'<p class="case-lead">.*?</p>', '', page, flags=re.S)
             page = page.replace('class="edition-three e3-case"', 'class="edition-three e3-case e3-review"')
