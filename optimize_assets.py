@@ -75,7 +75,7 @@ def build_font_subsets(output, pages):
         parser = FontTextParser()
         parser.feed(page.read_text(encoding="utf-8"))
         for name in characters:
-            text = parser.characters[name] if name in FONT_FILES else parser.all_characters
+            text = parser.all_characters
             characters[name].update(text)
     urls = {}
     savings = 0
@@ -106,11 +106,15 @@ def build_font_subsets(output, pages):
             if not required <= set(result.getBestCmap()):
                 raise RuntimeError(f"字体子集缺少页面文字：{filename}")
         url = "/" + target.relative_to(output).as_posix()
-        css = output / ("scrapbook.css" if name not in FONT_FILES and (output / "scrapbook.css").is_file() else "edition3.css")
-        content = css.read_text().replace("/assets/fonts/" + filename, url)
-        if name not in FONT_FILES:
-            content = content.replace('format("truetype")', 'format("woff2")')
-        css.write_text(content)
+        for css in sorted(output.rglob("*.css")):
+            content = css.read_text().replace("/assets/fonts/" + filename, url)
+            if source.suffix == ".ttf":
+                content = re.sub(
+                    r"(url\([^)]*" + re.escape(url) + r"[^)]*\)\s*)format\(([\"'])truetype\2\)",
+                    r'\1format("woff2")',
+                    content,
+                )
+            css.write_text(content)
         urls[name] = url
         savings += source.stat().st_size - target.stat().st_size
         print(f"字体 {filename}：{source.stat().st_size // 1024} KB → {target.stat().st_size // 1024} KB", flush=True)
