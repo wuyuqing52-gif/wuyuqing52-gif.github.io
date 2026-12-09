@@ -12,7 +12,7 @@ def selected_projects(content):
         "spring-gala": {
             "slug": "spring-gala", "title": "抖音游戏新春会",
             "headline": "跨界参与强视觉运营活动设计",
-            "tags": ["活动策划", "视觉设计", "互动体验"],
+            "tags": ["活动UI", "视觉设计"],
             "summary": "独立负责年度作者活动页设计，深度参与新春会主会场“抓马”打投榜单、许愿池等设计工作。",
         },
         "game-link": {
