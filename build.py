@@ -56,6 +56,8 @@ for p in P:
   page=page.replace(f'<p class="case-lead">{p["summary"]}</p>', '')
   page=page.replace('</head>', '<link rel="stylesheet" href="/demos/card-effects/card-preview.css"></head>').replace('</body>', '<script src="/demos/card-effects/card-preview.js?v=20261119-results-hover" defer></script></body>')
  if p['slug']=='ai-review':
+  from scrapbook import asset_url
+  page=page.replace('</head>', f'<link rel="stylesheet" href="{asset_url("review-results.css")}"></head>')
   page=page.replace('</head>', '<link rel="stylesheet" href="/demos/review-assistant/review-demo.css"></head>').replace('</body>', '<script src="/demos/review-assistant/review-demo.js" defer></script></body>')
  (root/'work'/f'{p["slug"]}.html').write_text(page)
 for retired in ['live-link','game-capabilities']:

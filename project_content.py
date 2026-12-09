@@ -5,8 +5,61 @@ import base64
 import json
 from review_visuals import render_visual
 
+def render_review_results(block):
+ from decimal import Decimal, ROUND_HALF_UP
+
+ hours_per_day = Decimal(str(block['hours_per_day']))
+ before_design = Decimal(str(block['before_design_days']))
+ after_design = Decimal(str(block['after_design_days']))
+ before_hours = Decimal(str(block['before_acceptance_hours']))
+ after_hours = Decimal(str(block['after_acceptance_hours']))
+ before_acceptance = before_hours / hours_per_day
+ after_acceptance = after_hours / hours_per_day
+ before_total = before_design + before_acceptance
+ after_total = after_design + after_acceptance
+ saved_days = before_total - after_total
+ saving_percent = (saved_days / before_total * 100).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
+ quarterly_requests = block['quarterly_requests']
+ quarterly_saving = (saved_days * quarterly_requests).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
+
+ def number(value):
+  return format(value.normalize(), 'f')
+
+ before_design_width = number(before_design / before_total * 100)
+ before_acceptance_width = number(before_acceptance / before_total * 100)
+ after_design_width = number(after_design / before_total * 100)
+ after_acceptance_width = number(after_acceptance / before_total * 100)
+ after_acceptance_center = number((after_design + after_acceptance / 2) / before_total * 100)
+ return f'''<div class="review-results">
+  <figure class="review-results-panel review-results-chart" aria-labelledby="review-results-chart-title">
+   <div class="review-results-chart-content">
+    <h3 id="review-results-chart-title">单需求总投入</h3>
+    <div class="review-results-row" style="--design-width:{before_design_width}%;--acceptance-width:{before_acceptance_width}%">
+     <strong class="review-results-phase">Before</strong>
+     <div class="review-results-track" aria-hidden="true"><span class="review-results-design"></span><span class="review-results-acceptance"></span></div>
+     <strong class="review-results-total">{number(before_total)} 人天</strong>
+     <div class="review-results-labels"><span class="review-results-design-label">设计 {number(before_design)} 人天</span><span class="review-results-acceptance-label">验收 {number(before_acceptance)} 天（{number(before_hours)} 小时）</span></div>
+    </div>
+    <div class="review-results-row review-results-after" style="--design-width:{after_design_width}%;--acceptance-width:{after_acceptance_width}%;--acceptance-center:{after_acceptance_center}%">
+     <strong class="review-results-phase">After</strong>
+     <div class="review-results-track" aria-hidden="true"><span class="review-results-design"></span><span class="review-results-acceptance"></span></div>
+     <strong class="review-results-total">{number(after_total)} 人天</strong>
+     <div class="review-results-labels"><span class="review-results-design-label">设计 + coding {number(after_design)} 人天</span><span class="review-results-acceptance-label">验收 {number(after_hours)} 小时（{number(after_acceptance)} 人天）</span></div>
+    </div>
+   </div>
+  </figure>
+  <section class="review-results-panel" aria-labelledby="review-results-savings-title">
+   <h3 id="review-results-savings-title">总人力节省</h3>
+   <div class="review-results-metrics">
+    <div class="review-results-metric"><span>总人力节省</span><strong class="review-results-value">{number(saving_percent)}<span class="review-results-value-unit review-results-percent">%</span></strong><b>{number(before_total)} → {number(after_total)} 人天</b><small>单需求净省 {number(saved_days)} 人天</small></div>
+    <div class="review-results-metric"><span>季度预计节省人力</span><strong class="review-results-value">{number(quarterly_saving)}<span class="review-results-value-unit"> 人天</span></strong><b>单季度 {quarterly_requests} 个需求估算</b><small>{quarterly_requests} × {number(saved_days)} ≈ {number(quarterly_saving)} 人天</small></div>
+   </div>
+  </section>
+ </div>'''
+
 def render_block(b):
  t=b['type']
+ if t=='results':return render_review_results(b)
  if t=='visual':return render_visual(b['name'])
  if t=='diagram':
   return (f'<figure class="review-diagram" tabindex="0" role="region" aria-label="{e(b["caption"])}">'

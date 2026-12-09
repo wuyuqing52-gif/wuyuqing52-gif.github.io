@@ -156,6 +156,24 @@
       ]
     },
     {
+      "title": "项目成果",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "将 AI 走查与代码交付融入实际需求，缩短验收交付时间，并带动设计总投入下降。目前已从IP-游戏设计组推广至设计部门大团队使用。"
+        },
+        {
+          "type": "results",
+          "hours_per_day": 8,
+          "before_design_days": 2,
+          "after_design_days": 2.5,
+          "before_acceptance_hours": 8,
+          "after_acceptance_hours": 0.5,
+          "quarterly_requests": 100
+        }
+      ]
+    },
+    {
       "title": "体验入口",
       "blocks": [
         {
