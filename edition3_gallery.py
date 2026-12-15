@@ -3,7 +3,7 @@ from html import escape
 from math import ceil
 
 
-PROJECT_ORDER = ("dual-screen", "ai-game", "ai-review", "spring-gala", "game-link", "game-events")
+PROJECT_ORDER = ("dual-screen", "ai-game", "ai-review", "spring-gala", "game-link", "game-events", "momoyu-ugc")
 
 
 def selected_projects(content):
@@ -14,6 +14,11 @@ def selected_projects(content):
             "headline": "跨界参与强视觉运营活动设计",
             "tags": ["活动UI", "视觉设计"],
             "summary": "独立负责年度作者活动页设计，深度参与新春会主会场“抓马”打投榜单、许愿池等设计工作。",
+        },
+        "momoyu-ugc": {
+            "slug": "momoyu-ugc", "title": "摸摸鱼 UGC 视频专项",
+            "tags": ["用户研究", "数据分析", "体验增长"],
+            "summary": "摸摸鱼 UGC 视频专项项目原稿、动画、视频与交互。",
         },
         "game-link": {
             "slug": "game-link", "title": "游戏连屏",

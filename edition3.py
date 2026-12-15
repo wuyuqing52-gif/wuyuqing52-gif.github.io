@@ -108,6 +108,7 @@ def build_edition3():
         page = page.replace('</head>', '<link rel="stylesheet" href="/edition3.css?v=figma-20261114"><script src="/edition3.js?v=flower-stop" defer></script></head>')
         page = page.replace('https://yuki-design.yuki3316950442.chatgpt.site', origin)
         (path).write_text(page)
+    (DIST / "work" / "momoyu-ugc.html").write_text((ROOT / "momoyu-ugc-case.html").read_text())
     from site_base import head
     for slug in ("spring-gala", "game-link", "game-events"):
         project = projects[slug]
@@ -120,6 +121,8 @@ def build_edition3():
         (DIST / 'work' / f'{slug}.html').write_text(page)
 
     for slug in PROJECT_ORDER:
+        if slug == "momoyu-ugc":
+            continue
         path = DIST / 'work' / f'{slug}.html'
         page = path.read_text()
         if slug == "ai-game":
@@ -162,7 +165,11 @@ def build_edition3():
         path.write_text(page)
     for path in [*sorted((DIST / "work").glob("*.html")), DIST / "resume.html", DIST / "404.html"]:
         page = re.sub(r'<a class="next-project".*?</a>', '', path.read_text(), flags=re.S)
-        path.write_text(apply_scrapbook_shell(page, path.stem, path.parent.name == "work"))
+        page = apply_scrapbook_shell(page, path.stem, path.parent.name == "work")
+        if path.stem == "momoyu-ugc":
+            page = re.sub(r'<link rel="stylesheet" href="/momoyu-ugc\.css(?:\?[^"]*)?">', "", page)
+            page = page.replace('</head>', f'<link rel="stylesheet" href="{asset_url("momoyu-ugc.css")}"></head>', 1)
+        path.write_text(page)
     sitemap = DIST / "sitemap.xml"
     routes = ['/', '/resume.html'] + [f'/work/{slug}.html' for slug in VISIBLE_PROJECT_ORDER]
     sitemap.write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{origin}{route}</loc></url>' for route in routes) + '</urlset>')

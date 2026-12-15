@@ -602,3 +602,6 @@ h1, h2, h3, p, figure { margin: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+#project-momoyu-ugc .project-art { background: #ffda00; }
+#project-momoyu-ugc .project-main { object-fit: contain; }

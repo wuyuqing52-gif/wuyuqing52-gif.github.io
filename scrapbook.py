@@ -11,6 +11,7 @@ FEATURED = (
     ("ai-game", "卡牌游戏产品设计", "游戏产品", "scrapbook/card-paper-cover", None),
     ("ai-review", "AI走查助手", "AI 工具", "scrapbook/review-paper-cover", None),
     ("spring-gala", "抖音游戏新春会", "活动设计", "edition3/spring-main", "edition3/spring-detail"),
+    ("momoyu-ugc", "摸摸鱼 UGC 视频专项", "体验增长", "momoyu-ugc/slide-03-960", None),
 )
 EMAIL = "435456341@qq.com"
 
