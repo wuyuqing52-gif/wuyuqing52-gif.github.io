@@ -77,3 +77,7 @@ print('Updated homepage, horizontal career timeline, 5 project overviews, earlie
 
 from edition3 import build_edition3
 build_edition3()
+
+# Keep redbook operations available after future source builds.
+from redbook_runtime import integrate_redbook_runtime
+integrate_redbook_runtime(root)
