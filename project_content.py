@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path
 from html import escape as e
-import base64
 import json
 from review_visuals import render_visual
 
@@ -29,30 +28,29 @@ def render_review_results(block):
  before_acceptance_width = number(before_acceptance / before_total * 100)
  after_design_width = number(after_design / before_total * 100)
  after_acceptance_width = number(after_acceptance / before_total * 100)
- after_acceptance_center = number((after_design + after_acceptance / 2) / before_total * 100)
  return f'''<div class="review-results">
   <figure class="review-results-panel review-results-chart" aria-labelledby="review-results-chart-title">
    <div class="review-results-chart-content">
-    <h3 id="review-results-chart-title">单需求总投入</h3>
+    <h3 id="review-results-chart-title">单个需求的时间投入</h3>
     <div class="review-results-row" style="--design-width:{before_design_width}%;--acceptance-width:{before_acceptance_width}%">
-     <strong class="review-results-phase">Before</strong>
+     <strong class="review-results-phase">优化前</strong>
      <div class="review-results-track" aria-hidden="true"><span class="review-results-design"></span><span class="review-results-acceptance"></span></div>
      <strong class="review-results-total">{number(before_total)} 人天</strong>
      <div class="review-results-labels"><span class="review-results-design-label">设计 {number(before_design)} 人天</span><span class="review-results-acceptance-label">验收 {number(before_acceptance)} 天（{number(before_hours)} 小时）</span></div>
     </div>
-    <div class="review-results-row review-results-after" style="--design-width:{after_design_width}%;--acceptance-width:{after_acceptance_width}%;--acceptance-center:{after_acceptance_center}%">
-     <strong class="review-results-phase">After</strong>
+    <div class="review-results-row review-results-after" style="--design-width:{after_design_width}%;--acceptance-width:{after_acceptance_width}%">
+     <strong class="review-results-phase">优化后</strong>
      <div class="review-results-track" aria-hidden="true"><span class="review-results-design"></span><span class="review-results-acceptance"></span></div>
      <strong class="review-results-total">{number(after_total)} 人天</strong>
-     <div class="review-results-labels"><span class="review-results-design-label">设计 + coding {number(after_design)} 人天</span><span class="review-results-acceptance-label">验收 {number(after_hours)} 小时（{number(after_acceptance)} 人天）</span></div>
+     <div class="review-results-labels"><span class="review-results-design-label">设计与编码 {number(after_design)} 人天</span><span class="review-results-acceptance-label">验收 {number(after_hours)} 小时（{number(after_acceptance)} 人天）</span></div>
     </div>
    </div>
   </figure>
   <section class="review-results-panel" aria-labelledby="review-results-savings-title">
-   <h3 id="review-results-savings-title">总人力节省</h3>
+   <h3 id="review-results-savings-title">按需求量估算节省的时间</h3>
    <div class="review-results-metrics">
-    <div class="review-results-metric"><span>总人力节省</span><strong class="review-results-value">{number(saving_percent)}<span class="review-results-value-unit review-results-percent">%</span></strong><b>{number(before_total)} → {number(after_total)} 人天</b><small>单需求净省 {number(saved_days)} 人天</small></div>
-    <div class="review-results-metric"><span>季度预计节省人力</span><strong class="review-results-value">{number(quarterly_saving)}<span class="review-results-value-unit"> 人天</span></strong><b>单季度 {quarterly_requests} 个需求估算</b><small>{quarterly_requests} × {number(saved_days)} ≈ {number(quarterly_saving)} 人天</small></div>
+    <div class="review-results-metric"><span>单个需求总投入减少</span><strong class="review-results-value">{number(saving_percent)}<span class="review-results-value-unit review-results-percent">%</span></strong><b>{number(before_total)} → {number(after_total)} 人天</b><small>单需求净省 {number(saved_days)} 人天</small></div>
+    <div class="review-results-metric"><span>每季度预计节省</span><strong class="review-results-value">{number(quarterly_saving)}<span class="review-results-value-unit"> 人天</span></strong><b>单季度 {quarterly_requests} 个需求估算</b><small>{quarterly_requests} × {number(saved_days)} ≈ {number(quarterly_saving)} 人天</small></div>
    </div>
   </section>
  </div>'''
@@ -75,16 +73,21 @@ def render_block(b):
           f'<div class="review-media-images" style="--review-media-ratio:{e(ratio)}">'
           + ''.join(images) + '</div></figure>')
  if t=='obstacles':
+  icons = ('developer-mode', 'preview-disabled', 'settings')
+  if len(icons) != len(b['items']):
+   raise ValueError('Each Lynx obstacle needs a matching icon')
   items = []
-  for index,label in enumerate(b['items'],1):
-   asset = Path(__file__).parent / 'dist/assets/edition3' / f'lynx-obstacle-{index}.webp'
-   image = base64.b64encode(asset.read_bytes()).decode('ascii')
-   items.append(f'<div><img src="data:image/webp;base64,{image}" alt="" width="81" height="81">'
-                f'<p>{e(label)}</p></div>')
-  return '<div class="review-obstacles">'+''.join(items)+'</div>'
+  for icon, label in zip(icons, b['items']):
+   caption = e(label).replace('难以预览', '<span>难以预览</span>')
+   items.append(f'<div><span class="wf-icon-key" aria-hidden="true">'
+                f'<img src="/assets/edition3/lynx-{icon}.svg" alt="" width="24" height="24"></span>'
+                f'<p>{caption}</p></div>')
+  return '<div class="review-obstacles" id="lynx-obstacles">'+''.join(items)+'</div>'
  if t=='image':return '<figure class="review-source-image"><a href="'+e(b['src'])+'" target="_blank" rel="noopener" aria-label="查看原图：'+e(b['caption'])+'"><img src="'+e(b['src'])+'" alt="'+e(b['caption'])+'" loading="lazy"></a><figcaption>'+e(b['caption'])+'</figcaption></figure>'
  if t=='subheading':return '<h4 class="review-subheading">'+e(b['text'])+'</h4>'
- if t=='heading':return '<h3 class="review-stage-heading">'+e(b['text'])+'</h3>'
+ if t=='heading':
+  step=e(b['step'])
+  return f'<h3 class="review-stage-heading" id="workflow-{step}"><span>{step}</span>{e(b["text"])}</h3>'
  if t=='paragraph':return '<p>'+e(b['text'])+'</p>'
  if t in ['list','steps']:
   tag='ol' if t=='steps' else 'ul'
@@ -99,7 +102,7 @@ def render_review_full():
  data=json.loads((Path(__file__).parent/'review-full.json').read_text())
  toc='<nav class="case-contents" aria-label="项目介绍目录"><span class="eyebrow">项目介绍 / CONTENTS</span><ol>'+''.join(f'<li><a href="#review-{i:02}"><span>{i:02}</span>{e(s["title"])}</a></li>' for i,s in enumerate(data['sections'],1))+'</ol></nav>'
  chapters=''.join(f'<section class="case-chapter" id="review-{i:02}" data-case-chapter><div class="chapter-heading"><span>{i:02}</span><h2>{e(s["title"])}</h2></div>'+''.join(render_block(b) for b in s['blocks'])+'</section>' for i,s in enumerate(data['sections'],1))
- return '<div class="case-reading">'+toc+'<article class="case-full-intro" aria-label="AI 走查助手完整项目介绍">'+chapters+'</article></div>'
+ return '<div class="case-reading">'+toc+'<article class="case-full-intro" aria-label="AI工作流完整项目介绍">'+chapters+'</article></div>'
 
 def render_project_guide(p):
  review=p['slug']=='ai-review'

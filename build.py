@@ -10,9 +10,9 @@ card_demo=(Path(__file__).parent/'card-demo.html').read_text()
 review_demo=(Path(__file__).parent/'review-demo.html').read_text()
 def cover(p):
  if p['cover']=='cards':return '<div class="cover-scene portfolio-cover cover-card-art"><img src="/assets/ai-card-cover.png" alt="集换式卡牌游戏：封神演义抽卡界面与姜子牙卡牌详情" width="1672" height="941"></div>'
- kind=p['cover'];label={'cards':'AI DESIGN WORKFLOW','editor':'HUMAN + AI','live':'MULTI-PARTY EXPERIENCE','system':'ONE COHERENT SYSTEM','dual':'RETHINK THE EXPERIENCE','audit':'AI REVIEW TOOL','worldbook':'IP WORLDBOOK'}[kind]
+ kind=p['cover'];label={'cards':'AI DESIGN WORKFLOW','editor':'HUMAN + AI','live':'MULTI-PARTY EXPERIENCE','system':'ONE COHERENT SYSTEM','dual':'RETHINK THE EXPERIENCE','audit':'AI WORKFLOW','worldbook':'IP WORLDBOOK'}[kind]
  if kind=='audit':
-  return '<div class="cover-scene portfolio-cover cover-review-art"><img src="/assets/portfolio/review-cover.png" alt="AI 走查助手的网页工具与 Figma 插件界面" width="1670" height="942"></div>'
+  return '<div class="cover-scene portfolio-cover cover-review-art"><img src="/assets/portfolio/review-cover.png" alt="AI工作流中的网页工具与 Figma 插件界面" width="1670" height="942"></div>'
  if kind=='worldbook':inside='<div class="worldbook-cover"><span>作品素材</span><i><img class="portfolio-icon" src="/assets/portfolio/arrow-right.svg" alt=""></i><strong>IP 世界书</strong><i><img class="portfolio-icon" src="/assets/portfolio/arrow-right.svg" alt=""></i><span>可交互原型</span></div>'
  elif kind=='cards':inside='<div class="portfolio-cards"><i class="art-card card-back"><span>VISUAL</span><b>✳</b></i><i class="art-card card-mid"><span>INTERACTION</span><b>✧</b></i><i class="art-card card-front"><span>WORKFLOW</span><b>↗</b></i></div><div class="cover-pill">美术 <i>·</i> 原型 <i>·</i> 视频 <i>·</i> 走查</div>'
  elif kind=='editor':inside='<div class="editor-layout"><div class="editor-agent"><span>AI 起草</span><i></i><i></i><b><img class="portfolio-icon" src="/assets/portfolio/add.svg" alt=""></b></div><div class="node-map"><span class="node root-node">叙事节点</span><div><span class="node">分支 A</span><span class="node">分支 B</span></div><small>结构化编辑 / 人的决策</small></div></div>'
@@ -66,7 +66,7 @@ for retired in ['live-link','game-capabilities']:
 # Keep existing public project URLs useful after replacing generic placeholders.
 for old,new in [('douyin-games','live-link'),('interaction-motion','ai-game')]:
  (root/'work'/f'{old}.html').write_text(head('项目已更新 · Yuki Design','浏览更新后的项目介绍。','/work/'+new+'.html')+nav+f'<main class="wrap not-found" id="main"><span class="eyebrow">PROJECT UPDATED</span><h1>这个项目，<br>有了新的介绍。</h1><a class="primary-button" href="/work/{new}.html">查看更新后的项目 ↗</a></main></body></html>')
-resume_review = '<article class="experience-item"><time datetime="2026-03">2026.03</time><div><h4>UI走查工具</h4>' + ''.join(f'<p>{html.escape(paragraph)}</p>' for paragraph in D['resume_review']) + '</div></article>'
+resume_review = '<article class="experience-item"><time datetime="2026-03">2026.03</time><div><h4>AI工作流</h4>' + ''.join(f'<p>{html.escape(paragraph)}</p>' for paragraph in D['resume_review']) + '</div></article>'
 resume_skills = '<ul class="skills resume-skills" aria-label="专业能力">' + ''.join(
  f'<li>{skill}</li>' for skill in ("体验设计", "UI设计", "AI工作流", "用户研究", "数据分析", "视觉设计")
 ) + '</ul>'
