@@ -16,7 +16,8 @@ def integrate_redbook_runtime(output, assets=None):
     (output / 'admin').mkdir(exist_ok=True)
     (output / 'admin/index.html').write_bytes((assets / 'admin.html').read_bytes())
     version = hashlib.sha256(script).hexdigest()[:12]
-    tag = f'<script data-redbook-runtime src="/redbook-runtime.js?v={version}" defer></script>'
+    guard = '<style data-redbook-share-guard>html.redbook-share-pending .projects,html.redbook-share-pending .header-shortcuts a[href^="/work/"]{visibility:hidden!important}</style><script data-redbook-share-guard>if(new URLSearchParams(location.search).has("view"))document.documentElement.classList.add("redbook-share-pending");</script>'
+    tag = guard + f'<script data-redbook-runtime src="/redbook-runtime.js?v={version}" defer></script>'
     privacy = '<p data-redbook-privacy style="margin:12px 0 0;text-align:center;font-size:12px"><a href="/privacy.html">访问统计与隐私</a></p>'
     pages = [output / 'index.html', output / 'resume.html', *sorted((output / 'work').glob('*.html'))]
     for page in pages:
@@ -24,6 +25,7 @@ def integrate_redbook_runtime(output, assets=None):
             continue
         content = page.read_text(encoding='utf-8')
         content = re.sub(r'<script\b[^>]*data-redbook-runtime[^>]*>.*?</script>', '', content, flags=re.S)
+        content = re.sub(r'<(script|style)\b[^>]*data-redbook-share-guard[^>]*>.*?</\1>', '', content, flags=re.S)
         content = content.replace('</head>', tag + '</head>', 1)
         if '</footer>' in content and 'data-redbook-privacy' not in content:
             content = content.replace('</footer>', privacy + '</footer>', 1)
