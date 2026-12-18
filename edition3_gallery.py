@@ -3,12 +3,18 @@ from html import escape
 from math import ceil
 
 
-PROJECT_ORDER = ("dual-screen", "ai-game", "ai-review", "spring-gala", "game-link", "game-events", "momoyu-ugc")
+PROJECT_ORDER = ("dual-screen", "ai-game", "ai-review", "spring-gala", "game-link", "game-events", "momoyu-ugc", "worldbook-growth")
 
 
 def selected_projects(content):
     projects = {project["slug"]: project for project in content["projects"]}
     projects.update({
+        "worldbook-growth": {
+            "slug": "worldbook-growth", "title": "世界书增长专项",
+            "headline": "从创作者入驻到持续经营",
+            "tags": ["B端平台"],
+            "summary": "从连续内容备案切入，吸引创作者入驻。再通过经营工作台，引导原创与共创投稿。",
+        },
         "spring-gala": {
             "slug": "spring-gala", "title": "抖音游戏新春会",
             "headline": "跨界参与强视觉运营活动设计",

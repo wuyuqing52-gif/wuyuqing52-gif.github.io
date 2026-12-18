@@ -109,6 +109,8 @@ def build_edition3():
         page = page.replace('https://yuki-design.yuki3316950442.chatgpt.site', origin)
         (path).write_text(page)
     (DIST / "work" / "momoyu-ugc.html").write_text((ROOT / "momoyu-ugc-case.html").read_text())
+    from worldbook_growth_case import render_worldbook_growth
+    (DIST / "work" / "worldbook-growth.html").write_text(render_worldbook_growth(origin, DIST))
     from site_base import head
     for slug in ("spring-gala", "game-link", "game-events"):
         project = projects[slug]

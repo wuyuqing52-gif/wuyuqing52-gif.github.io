@@ -16,7 +16,7 @@ def integrate_redbook_runtime(output, assets=None):
     (output / 'admin').mkdir(exist_ok=True)
     (output / 'admin/index.html').write_bytes((assets / 'admin.html').read_bytes())
     version = hashlib.sha256(script).hexdigest()[:12]
-    guard = '<style data-redbook-share-guard>html.redbook-share-pending .projects,html.redbook-share-pending .header-shortcuts a[href^="/work/"]{visibility:hidden!important}</style><script data-redbook-share-guard>if(new URLSearchParams(location.search).has("view"))document.documentElement.classList.add("redbook-share-pending");</script>'
+    guard = '<style data-redbook-share-guard>[data-redbook-hidden]{display:none!important}html.redbook-share-pending .projects,html.redbook-share-pending .header-shortcuts a[href^="/work/"]{visibility:hidden!important}</style><script data-redbook-share-guard>if(new URLSearchParams(location.search).has("view"))document.documentElement.classList.add("redbook-share-pending");</script>'
     tag = guard + f'<script data-redbook-runtime src="/redbook-runtime.js?v={version}" defer></script>'
     privacy = '<p data-redbook-privacy style="margin:12px 0 0;text-align:center;font-size:12px"><a href="/privacy.html">访问统计与隐私</a></p>'
     pages = [output / 'index.html', output / 'resume.html', *sorted((output / 'work').glob('*.html'))]
