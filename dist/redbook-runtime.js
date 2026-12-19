@@ -42,12 +42,12 @@
       if (container && elements.some((card, index) => current[index] !== card)) elements.forEach(card => container.appendChild(card));
     }
     ids.forEach(id => {
-      const hidden = data.visibility[id] === false || (id === 'worldbook-growth' && !Object.hasOwn(data.visibility, id));
+      const hidden = data.visibility[id] === false || (isShare && id === 'worldbook-growth' && !Object.hasOwn(data.visibility, id));
       cards.get(id)?.toggleAttribute('data-redbook-hidden', hidden);
       document.querySelectorAll(`.header-shortcuts a[href^="/work/${id}.html"]`).forEach(link => link.toggleAttribute('data-redbook-hidden', hidden));
     });
     if (isRoot) {
-      const none = ids.every(id => data.visibility[id] === false || (id === 'worldbook-growth' && !Object.hasOwn(data.visibility, id)));
+      const none = ids.every(id => data.visibility[id] === false || (isShare && id === 'worldbook-growth' && !Object.hasOwn(data.visibility, id)));
       document.getElementById('work')?.toggleAttribute('data-redbook-hidden', none);
       workLinks.forEach(node => node.toggleAttribute('data-redbook-hidden',none));
     }
@@ -72,7 +72,6 @@
       } catch {}
     });
   }
-  apply({visibility:{'worldbook-growth':false}});
   let cached = false;
   if(isShare) {
     apply({visibility:Object.fromEntries(ids.map(id=>[id,false]))});

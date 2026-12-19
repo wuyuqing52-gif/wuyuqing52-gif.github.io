@@ -15,7 +15,7 @@ def render_worldbook_growth(origin,dist=None):
  from site_base import head
  dist=Path(dist) if dist else ROOT/'dist'
  slides=json.loads((ROOT/'worldbook-growth-slides.json').read_text())
- assert len(slides)==29 and [int(x['name'].split(' / ')[0]) for x in slides]==list(range(29))
+ assert len(slides)==29 and len({x['id'] for x in slides})==29
  styles='<link rel="stylesheet" href="'+asset_url(dist,'worldbook-growth.css')+'"><link rel="stylesheet" href="'+asset_url(dist,'worldbook-growth-art.css')+'"><script src="'+asset_url(dist,'worldbook-growth.js')+'" defer></script>'
  start=head(TITLE+' · Yuki Design','从连续内容备案切入，吸引创作者入驻。再通过经营工作台，引导原创与共创投稿。','/work/'+SLUG+'.html')
  import re
@@ -28,6 +28,7 @@ def render_worldbook_growth(origin,dist=None):
   content+=f'<section class="wb-chapter" id="{id}" data-case-chapter aria-label="{title}">'
   for index in range(a,b+1):
    slide=slides[index]
+   if slide.get('hidden')=='true':continue
    content+=f'<figure class="wb-figure" id="wb-page-{index:02}" aria-label="{escape(slide["name"])}" data-figma-id="{slide["id"]}"><div class="wb-canvas">{slide["html"]}</div><div class="wb-figure-tools"><button type="button" data-wb-zoom aria-label="放大原稿第 {index:02} 页">放大</button></div></figure>'
   content+='</section>'
  content+='</article></div></main>'
