@@ -18,6 +18,9 @@ def integrate_redbook_runtime(output, assets=None):
     if (assets / 'github-admin').is_dir():
         import shutil
         shutil.copytree(assets / 'github-admin', output / 'admin', dirs_exist_ok=True)
+    if (assets / 'github-admin-source').is_dir():
+        import shutil
+        shutil.copytree(assets / 'github-admin-source', output / 'admin-source', dirs_exist_ok=True)
     version = hashlib.sha256(script).hexdigest()[:12]
     guard = '<style data-redbook-share-guard>[data-redbook-hidden]{display:none!important}html.redbook-share-pending .projects,html.redbook-share-pending .header-shortcuts a[href^="/work/"]{visibility:hidden!important}</style><script data-redbook-share-guard>if(new URLSearchParams(location.search).has("view"))document.documentElement.classList.add("redbook-share-pending");</script>'
     tag = guard + f'<script data-redbook-runtime src="/redbook-runtime.js?v={version}" defer></script>'
