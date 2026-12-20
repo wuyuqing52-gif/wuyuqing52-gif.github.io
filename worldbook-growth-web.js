@@ -119,6 +119,8 @@
   let scheduled=false;
   function update(){
     scheduled=false;
+    const nav=root.querySelector('.wbg-chapter-nav');
+    nav.classList.toggle('is-stuck',nav.getBoundingClientRect().top<=parseFloat(getComputedStyle(nav).top)+1);
     const chapters=[...root.querySelectorAll('.wbg-chapter')];let active=chapters[0];const bar=document.querySelector('.site-header').getBoundingClientRect().height+root.querySelector('.wbg-chapter-nav').getBoundingClientRect().height;
     chapters.forEach(c=>{if(c.getBoundingClientRect().top<bar+(innerHeight-bar)*.35)active=c;});
     root.querySelectorAll('.wbg-chapter-nav a').forEach(a=>a.hash==='#'+active.id?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
