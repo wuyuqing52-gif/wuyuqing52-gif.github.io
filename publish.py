@@ -221,6 +221,9 @@ def publish(directory, output):
     )
     run(git + ["read-tree", parent], repository, environment)
     run(git + ["--work-tree=" + str(output), "add", "--all"], repository, environment)
+    # Preserve GitHub-managed live operations data and admin across portfolio rebuilds.
+    if run(git + ["ls-tree", "--name-only", parent, "redbook-config.json"], repository):
+        run(git + ["reset", parent, "--", "redbook-config.json", "admin", "admin-source"], repository, environment)
     tree = run(git + ["write-tree"], repository, environment)
     previous_tree = run(git + ["rev-parse", parent + "^{tree}"], repository)
     if tree == previous_tree:
