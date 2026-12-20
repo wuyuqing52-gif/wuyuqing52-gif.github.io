@@ -35,9 +35,25 @@
     // titles reparented into half-width story units. Scale glyphs, not positioning nodes.
     const size=compact.matches?25:Math.max(26,root.querySelector('.ds-project-mast').getBoundingClientRect().width/1920*52);
     root.style.setProperty('--ds-heading-pixels',`${size}px`);
+    const center=()=>{const r=root.querySelector('.ds-project-mast').getBoundingClientRect();return r.left+r.width/2;};
+    const centerNode=(node,target,scale)=>{const r=target.getBoundingClientRect();node.style.translate=`${(center()-r.left-r.width/2)/scale}px 0`;};
     root.querySelectorAll('[data-ds-heading-font]').forEach(node=>{
       if(compact.matches&&node.closest('.ds-mobile-diagram'))return;
+      node.style.translate='none';
       const svg=node instanceof SVGElement;
+      const image=node.tagName==='IMG';
+      if(image){node.style.width=node.getAttribute('width')+'px';node.style.height=node.getAttribute('height')+'px';}
+      const width=svg?Number(node.getAttribute('width')):node.offsetWidth;
+      const scale=node.getBoundingClientRect().width/width;
+      if(!scale||!Number.isFinite(scale))return;
+      const ratio=size/(Number(node.dataset.dsHeadingFont)*scale);
+      node.dataset.dsHeadingScale=ratio;
+      if(image){
+        node.style.width=Number(node.getAttribute('width'))*ratio+'px';
+        node.style.height=Number(node.getAttribute('height'))*ratio+'px';
+        if(!compact.matches&&node.hasAttribute('data-ds-center-title'))centerNode(node,node,scale);
+        return;
+      }
       let glyphs=node.querySelector(':scope > [data-ds-title-glyphs]');
       if(!glyphs){
         glyphs=svg?document.createElementNS('http://www.w3.org/2000/svg','g'):document.createElement('span');
@@ -45,16 +61,20 @@
         if(!svg)glyphs.className='ds-title-glyphs';
         glyphs.append(...node.childNodes);node.append(glyphs);
       }
-      const width=svg?Number(node.getAttribute('width')):node.offsetWidth;
-      const scale=node.getBoundingClientRect().width/width;
-      if(!scale||!Number.isFinite(scale))return;
-      const ratio=size/(Number(node.dataset.dsHeadingFont)*scale);
-      node.dataset.dsHeadingScale=ratio;
       if(svg)glyphs.setAttribute('transform',`scale(${ratio})`);
       else {
         glyphs.style.transformOrigin=getComputedStyle(node).textAlign==='center'?'center top':'left top';
         glyphs.style.transform=`scale(${ratio})`;
       }
+      if(!compact.matches&&node.hasAttribute('data-ds-center-title')){
+        if(!svg){glyphs.style.width=root.querySelector('.ds-project-mast').clientWidth*.90/(scale*ratio)+'px';glyphs.style.textAlign='center';glyphs.style.transformOrigin='left top';}
+        centerNode(node,glyphs,scale);
+      }
+    });
+    if(!compact.matches)root.querySelectorAll('[data-ds-center-copy]').forEach(node=>{
+      node.style.translate='none';node.style.textAlign='center';
+      const scale=node.getBoundingClientRect().width/node.offsetWidth;
+      if(scale)centerNode(node,node,scale);
     });
   }
   function scheduleHeadings(){if(!headingFrame)headingFrame=requestAnimationFrame(alignHeadings);}
@@ -67,7 +87,7 @@
         target.firstElementChild.style.transform = `scale(${scale})`;
       } else target.style.setProperty('--ds-scale', contentRect.width / 1920);
     });
-    if(layoutDeck&&!alignmentFrame)alignmentFrame=requestAnimationFrame(alignLayout);
+    if((story||layoutDeck)&&!alignmentFrame)alignmentFrame=requestAnimationFrame(alignLayout);
     if(techDeck&&!techFrame)techFrame=requestAnimationFrame(alignTech);
     if(editorScene&&!editorFrame)editorFrame=requestAnimationFrame(editorScene.align);
     scheduleHeadings();
@@ -106,29 +126,28 @@
     if(!beat.isConnected||document.visibilityState!=='visible'||r.bottom<=top||r.top>=innerHeight)return Promise.resolve();
     const destination=r.top+scrollY+r.height/2-(top+innerHeight)/2;
     if(Math.abs(scrollY-destination)<1)return Promise.resolve();
-    return new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);removeEventListener('scrollend',done);resolve();};addEventListener('scrollend',done,{once:true});timer=setTimeout(done,900);scrollTo({top:destination,behavior:'smooth'});});
+    scrollTo({top:destination,behavior:'instant'});
+    return Promise.resolve();
   }
   function readingPlayback(container,beats,select){
-    let playback=null,lastY=scrollY,entered=false,arriving=false;
-    const render=(position,playing,forward)=>{
-      const index=playing?(forward?Math.ceil(position):Math.floor(position)):Math.round(position);
-      select(index);container.dataset.active=String(index);container.dataset.readingPlayback=arriving?'snapping':playback?.busy?'playing':'settled';
+    let index=0,lastY=scrollY,entered=false,ownY=null;
+    const show=(next,align=false)=>{
+      index=next;select(index);container.dataset.active=String(index);container.dataset.readingPlayback='settled';
+      if(align){snapReading(beats[index]);ownY=lastY=scrollY;}
     };
-    playback=slidePlayback({stable:beats.map((_,i)=>i),frames:(from,to)=>[[0,from],[1,to]],duration:()=>720,render,settle:index=>snapReading(beats[index])});
-    playback.show(0);
-    return {get busy(){return arriving||playback.busy;},update(){
+    show(0);
+    return {get busy(){return false;},update(){
+      if(ownY!==null&&Math.abs(scrollY-ownY)<1){ownY=null;lastY=scrollY;return;}
+      ownY=null;
       const direction=scrollY-lastY;lastY=scrollY;
       const bar=document.querySelector('.site-header').getBoundingClientRect().height+root.querySelector('.ds-chapter-nav').getBoundingClientRect().height;
       const line=bar+(innerHeight-bar)*.60,r=container.getBoundingClientRect();
-      if(arriving||playback.busy)return;
-      if(r.bottom<=bar||r.top>=innerHeight){entered=false;let index=0;beats.forEach((beat,i)=>{if(beat.getBoundingClientRect().top<line)index=i;});playback.show(index);return;}
+      if(r.bottom<=bar||r.top>=innerHeight){entered=false;let nearest=0;beats.forEach((beat,i)=>{if(beat.getBoundingClientRect().top<line)nearest=i;});show(nearest);return;}
       if(!entered&&direction>0&&beats[0].querySelector('.ds-section-label').getBoundingClientRect().top<=line&&beats[0].getBoundingClientRect().top>0){
-        entered=true;arriving=true;container.dataset.readingPlayback='snapping';snapReading(beats[0]).then(()=>{arriving=false;if(container.isConnected)render(playback.index,false,true);});return;
+        entered=true;show(0,true);return;
       }
-      const index=playback.index;
-      if(direction>0&&index<beats.length-1&&beats[index+1].querySelector('.ds-section-label').getBoundingClientRect().top<=line)playback.to(index+1);
-      else if(direction<0&&index>0&&beats[index].querySelector('.ds-section-label').getBoundingClientRect().top>line)playback.to(index-1);
-      else playback.show(index);
+      if(direction>0&&index<beats.length-1&&beats[index+1].querySelector('.ds-section-label').getBoundingClientRect().top<=line)show(index+1,true);
+      else if(direction<0&&index>0&&beats[index].querySelector('.ds-section-label').getBoundingClientRect().top>line)show(index-1,true);
     }};
   }
   function unit(node, width, height) {
@@ -339,13 +358,14 @@
     if(!reduced.matches)layoutSnap=readingPlayback(layoutDeck,sections,index=>scenes.forEach((scene,i)=>{scene.classList.toggle('is-active',i===index);scene.inert=i!==index;scene.setAttribute('aria-hidden',String(i!==index));}));
   }
   function alignLayout(){
-    alignmentFrame=0;if(!layoutDeck)return;
-    const title=layoutDeck.querySelector('.ds-layout-beat .live-native-bold');
-    const aside=layoutDeck.querySelector('.ds-layout-aside'),fixed=layoutDeck.querySelector('.ds-layout-fixed');
-    const offset=title.getBoundingClientRect().top-layoutDeck.getBoundingClientRect().top;
-    aside.style.paddingTop=Math.max(0,offset)+'px';
-    const header=document.querySelector('.site-header').getBoundingClientRect().height;
-    fixed.style.top=Math.max(header+72,(innerHeight+header+58-fixed.getBoundingClientRect().height)/2)+'px';
+    alignmentFrame=0;
+    const bar=document.querySelector('.site-header').getBoundingClientRect().height+root.querySelector('.ds-chapter-nav').getBoundingClientRect().height;
+    for(const deck of [story,layoutDeck]){
+      if(!deck)continue;
+      const fixed=deck.querySelector('.ds-story-fixed,.ds-layout-fixed');
+      deck.querySelector('.ds-story-aside,.ds-layout-aside').style.paddingTop='0px';
+      fixed.style.top=Math.max(bar,(innerHeight+bar-fixed.getBoundingClientRect().height)/2)+'px';
+    }
   }
   function exploration(section) {
     const original=section.querySelector('.ds-native-root');

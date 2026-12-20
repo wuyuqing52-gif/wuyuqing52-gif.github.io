@@ -18,6 +18,7 @@ MAIN_TITLES = {
     8: {'1166:49590': 53.58}, 9: {'1174:63051': 50.4375},
     10: {'1168:49557': 50.46}, 13: {'1166:49592': 53.01},
     14: {'1166:49594': 52.78}, 15: {'1166:49595': 52.2},
+    16: {'1168:49604': 50.46}, 17: {'1168:49622': 51.3764},
     18: {'1166:49596': 49.28}, 19: {'1166:49597': 49.84},
     20: {'1166:49598': 58.7552}, 21: {'1166:49599': 51.04},
     22: {'1166:49604': 66.96}, 27: {'1143:51435': 64},
@@ -29,12 +30,18 @@ MAIN_TITLES = {
 def mark_main_titles(figure, index):
     for node, size in MAIN_TITLES.get(index, {}).items():
         figure, count = re.subn(
-            rf'(<(?:p|svg)\b[^>]*data-node-id="{re.escape(node)}"[^>]*)(>)',
-            rf'\1 data-ds-heading-font="{size}"\2', figure, count=1)
+            rf'(<(?:p|svg|img)\b[^>]*data-node-id="{re.escape(node)}"[^>]*)(>)',
+            rf'\1 data-ds-heading-font="{size}"' +
+            (' data-ds-center-title' if index in (10, 14, 16, 17, 21, 22, 27, 29) else '') + r'\2', figure, count=1)
         assert count == 1, f'Missing original heading: {node}'
     if index == 1:
         figure = figure.replace('class="live-history-native-title"',
-                                'class="live-history-native-title" data-ds-heading-font="52.64"')
+                                'class="live-history-native-title" data-ds-heading-font="52.64" data-ds-center-title')
+        figure = figure.replace('class="live-history-native-description"',
+                                'class="live-history-native-description" data-ds-center-copy')
+    for node in {10: ['1146:49066'], 14: ['1143:50175'], 22: ['1149:49031']}.get(index, []):
+        figure = re.sub(rf'(<p\b[^>]*data-node-id="{node}"[^>]*)(>)',
+                        r'\1 data-ds-center-copy\2', figure, count=1)
     return figure
 
 
@@ -116,9 +123,8 @@ def native_sections(root):
         sections.append(
             f'<section class="ds-container ds-native-section ds-native-{index}" id="{anchor}" '
             f'aria-label="{title}" data-ds-section '
-            f'data-ds-surface="{"panel" if index in (8, 14, 22, 27) else "wash" if index in (9, 21, 30) else "open"}" '
             f'style="--ds-start:{start};--ds-end:{end};--ds-ratio:1920 / {end-start}">'
-            f'<p class="ds-section-label">{index:02d} / {title}</p>{figure}</section>')
+            f'<p class="ds-section-label" aria-hidden="true"></p>{figure}</section>')
     content = '\n'.join(sections)
     def still_metadata(match):
         tag = match[0]
@@ -161,7 +167,7 @@ def overview(root):
         markup.append(f'''<article class="ds-overview-card" style="--card-left:{80+index*430}px">
           <svg class="ds-overview-surface" viewBox="0 0 467 735" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ov-fill-{index}" x1="0" y1="1" x2="1" y2="0"><stop offset=".52" stop-color="#080709"/><stop offset="1" stop-color="#7a3b58"/></linearGradient></defs><path d="M28 46 L429 2 Q466 -2 466 37 V706 Q466 734 438 734 H28 Q1 734 1 706 V78 Q1 50 28 46Z" fill="url(#ov-fill-{index})" stroke="#806e79" stroke-width="2.5"/></svg>
           <div class="ds-overview-card-content"><span class="ds-overview-index">{index+1:02d}.</span><h3>{title}</h3><p class="ds-overview-english">{english}</p><img class="ds-overview-detail" src="/assets/live-framework/web-pilot/{asset.name}" alt="{title}的原 PPT 配图" width="{box[2]-box[0]}" height="185" loading="lazy" decoding="async">{text}</div></article>''')
-    return f'''<section class="ds-container ds-native-section ds-native-overview" id="ds-overview" aria-labelledby="ds-overview-title" data-ds-section><p class="ds-section-label">00 / 项目概览</p><div class="ds-overview-canvas"><div class="ds-overview-stage"><h2 id="ds-overview-title">一次完整的产品体验设计探索专项</h2><p class="ds-overview-description">从直播形态研究到上线后的数据回收，围绕双屏开播完成四部分工作。</p><div class="ds-overview-cards">{''.join(markup)}</div></div></div></section>'''
+    return f'''<section class="ds-container ds-native-section ds-native-overview" id="ds-overview" aria-labelledby="ds-overview-title" data-ds-section><p class="ds-section-label" aria-hidden="true"></p><div class="ds-overview-canvas"><div class="ds-overview-stage"><h2 id="ds-overview-title">一次完整的产品体验设计探索专项</h2><p class="ds-overview-description">从直播形态研究到上线后的数据回收，围绕双屏开播完成四部分工作。</p><div class="ds-overview-cards">{''.join(markup)}</div></div></div></section>'''
 
 
 def apply_dual_screen_web_preview(root):
