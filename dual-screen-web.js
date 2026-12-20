@@ -36,7 +36,7 @@
     const size=compact.matches?25:Math.max(26,root.querySelector('.ds-project-mast').getBoundingClientRect().width/1920*52);
     root.style.setProperty('--ds-heading-pixels',`${size}px`);
     const center=node=>{const panel=node.closest('.ds-tech-track .ds-native-section');const r=(panel||root.querySelector('.ds-project-mast')).getBoundingClientRect();return r.left+r.width/2;};
-    const centerNode=(node,target,scale)=>{const r=target.getBoundingClientRect();node.style.translate=`${(center(node)-r.left-r.width/2)/scale}px 0`;};
+    const centerNode=(node,target,scale)=>{const r=target.getBoundingClientRect();node.style.translate=`${(center(node)-r.left-r.width/2)/scale}px ${Number(node.dataset.dsOffsetY||0)/scale}px`;};
     root.querySelectorAll('[data-ds-heading-font]').forEach(node=>{
       if(compact.matches&&node.closest('.ds-mobile-diagram'))return;
       node.style.translate='none';
@@ -65,6 +65,10 @@
       else {
         glyphs.style.transformOrigin=getComputedStyle(node).textAlign==='center'?'center top':'left top';
         glyphs.style.transform=`scale(${ratio})`;
+      }
+      if(!compact.matches&&node.hasAttribute('data-ds-align-column')){
+        glyphs.style.transformOrigin='left top';glyphs.style.textAlign='left';
+        glyphs.style.width='max-content';glyphs.style.whiteSpace='pre';
       }
       if(!compact.matches&&node.hasAttribute('data-ds-center-title')){
         if(!svg){glyphs.style.width=root.querySelector('.ds-project-mast').clientWidth*.90/(scale*ratio)+'px';glyphs.style.textAlign='center';glyphs.style.transformOrigin='left top';}

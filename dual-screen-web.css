@@ -50,6 +50,7 @@ svg[data-ds-heading-font] { overflow:visible; }
 .ds-overview-stage { position:absolute; width:1920px; height:975px; transform:scale(var(--ds-scale)); transform-origin:top left; }
 .ds-overview-stage h2 { position:absolute; left:96px; top:20px; width:1728px; text-align:center; margin:0; font:700 52px/72.8px var(--title-font); color:#fffafd; }
 .ds-overview-description { position:absolute; left:96px; top:97px; width:1728px; text-align:center; margin:0; font:500 28px/44px var(--body-font); color:#d9cbd5; }
+.ds-overview-stage > :is(h2,.ds-overview-description) { translate:0 calc(-20px / var(--ds-scale)); }
 .ds-overview-cards { position:absolute; left:0; top:178px; width:1920px; height:770px; }
 .ds-overview-card { position:absolute; left:var(--card-left); top:0; width:467px; height:770px; }
 .ds-overview-surface { position:absolute; inset:0; width:100%; height:100%; overflow:visible; mask-image:linear-gradient(to bottom,black 0%,black 70%,transparent 99%); }
@@ -173,6 +174,7 @@ svg[data-ds-heading-font] { overflow:visible; }
   .ds-overview-stage { position:relative; width:100%; height:auto; transform:none; }
   .ds-overview-stage h2 { position:static; width:100%; font-size:25px; line-height:1.5; }
   .ds-overview-description { position:static; width:100%; margin-top:14px; font-size:14px; line-height:1.8; }
+  .ds-overview-stage > :is(h2,.ds-overview-description) { translate:0 -20px; }
   :is(#live-framework-origin,#ds-scenarios,#ds-exploration,#ds-mechanism-merged,#ds-mechanism-split,#ds-pivot,#ds-interface,#ds-metrics,#ds-survey,#ds-goals,#ds-strategy,#ds-solution,#ds-feedback) :is(.ds-mobile-title,.ds-mobile-description) { text-align:center; }
   .ds-overview-cards { position:relative; top:auto; width:100%; height:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; margin-top:30px; }
   .ds-overview-card { position:relative; left:auto; width:100%; height:auto; }
