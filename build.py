@@ -85,3 +85,6 @@ integrate_redbook_runtime(root)
 # Continuous dual-screen web case; preserve the complete original slides.
 from dual_screen_web import apply_dual_screen_web_preview
 apply_dual_screen_web_preview(root)
+
+from worldbook_growth_web import apply_worldbook_growth_web
+apply_worldbook_growth_web(root)
