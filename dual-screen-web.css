@@ -36,6 +36,8 @@ svg[data-ds-heading-font] { overflow:visible; }
 .ds-native-section { position:relative; margin-top:84px; scroll-margin-top:calc(var(--nav-height) + 88px); }
 /* Invisible positioning probes remain available to the local reading sequences. */
 .ds-web .ds-native-section .ds-section-label { position:absolute; top:0; left:0; width:0; height:0; overflow:hidden; margin:0; padding:0; font-size:0; pointer-events:none; }
+/* Preserve the live reading trigger geometry while keeping labels invisible. */
+.ds-web :is(.ds-story-beat,.ds-layout-beat) .ds-section-label { position:static; flex:none; width:0; height:18px; margin:0 0 30px; visibility:hidden; }
 .ds-web .card-story-figure { margin:0; border:0; border-radius:0; overflow:visible; }
 .ds-web .live-framework-canvas { min-width:0; aspect-ratio:var(--ds-ratio); overflow:visible; background:transparent; --ds-scale:calc(100cqw / 1920px); }
 .ds-web .live-framework-stage { height:calc(var(--ds-end) * 1px); transform:scale(var(--ds-scale)) translateY(calc(var(--ds-start) * -1px)); }
