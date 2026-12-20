@@ -47,3 +47,7 @@
 ## 抖音游戏赛事
 
 新增 24 张原始画板和五个交互组件，项目路径为 `/work/douyin-esports.html`。构建入口为 `douyin_esports_case.py`，详细说明与验收记录见 `douyin-esports-notes.md`。赛事素材保留原始格式，不参与发布时的有损预览压缩。
+
+## 双屏项目网页适配
+
+`/work/dual-screen.html` 使用连续背景与原稿内容单元，覆盖项目概览和 30 个内容单元；保留环形自动轮播、滚动切换与吸附、原图表和画布演示动效。原版完整案例保存在 `/work/dual-screen-slides.html`。`build.py` 通过 `dual_screen_web.py` 生成页面；适配规则见 [PPT网页适配规范](PPT网页适配规范.md)，实现与验证见 [双屏适配说明](dual-screen-web-notes.md)。

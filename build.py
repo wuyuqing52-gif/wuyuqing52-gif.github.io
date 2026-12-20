@@ -81,3 +81,7 @@ build_edition3()
 # Keep redbook operations available after future source builds.
 from redbook_runtime import integrate_redbook_runtime
 integrate_redbook_runtime(root)
+
+# Continuous dual-screen web case; preserve the complete original slides.
+from dual_screen_web import apply_dual_screen_web_preview
+apply_dual_screen_web_preview(root)
