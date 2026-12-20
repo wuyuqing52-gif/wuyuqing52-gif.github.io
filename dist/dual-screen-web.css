@@ -15,7 +15,19 @@ body.scrapbook-inner.e3-card-dark.dual-screen-web-case {
 .ds-web { position:relative; isolation:isolate; overflow-x:clip; }
 .ds-web a { text-decoration:none; }
 .ds-container { width:min(1728px,calc(100% - 2 * var(--gutter))); margin-inline:auto; }
-.ds-atmosphere { position:absolute; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 1300px 800px at 0% 100px,#74324b26,transparent 76%),radial-gradient(ellipse 1100px 800px at 100% 1900px,#63213d18,transparent 80%),radial-gradient(ellipse 1200px 1000px at 0% 4100px,#6e203b1c,transparent 80%); }
+.ds-atmosphere { position:absolute; inset:0; z-index:-1; pointer-events:none; background:
+  radial-gradient(ellipse 1100px 900px at 92% 2%,#8b48612d,transparent 78%),
+  radial-gradient(ellipse 1300px 1600px at -8% 29%,#65345132,transparent 80%),
+  radial-gradient(ellipse 1400px 1600px at 105% 57%,#4c345331,transparent 80%),
+  radial-gradient(ellipse 1200px 1500px at 2% 89%,#74394e2d,transparent 80%); }
+/* Sparse narrative pauses: four inset panels and three soft tonal transitions. */
+.ds-native-section[data-ds-surface="panel"],.ds-native-section[data-ds-surface="wash"] { isolation:isolate; }
+.ds-native-section[data-ds-surface="panel"]::before { content:""; position:absolute; inset:-22px 0 -28px; z-index:-2; pointer-events:none; border:1px solid #c9abc218; border-radius:32px; background:linear-gradient(135deg,#1b141ddd,#0c0a10b8 64%,#171018aa); box-shadow:0 18px 80px #00000024; }
+.ds-native-section[data-ds-surface="wash"]::before { content:""; position:absolute; inset:-90px calc((100% - 100vw) / 2) -90px; z-index:-2; pointer-events:none; background:linear-gradient(180deg,transparent,#23141e58 30%,#23141e58 65%,transparent); }
+.ds-native-21[data-ds-surface="wash"]::before { background:linear-gradient(180deg,transparent,#19131f70 30%,#19131f70 65%,transparent); }
+.ds-native-30[data-ds-surface="wash"]::before { background:linear-gradient(180deg,transparent,#2a18224d 28%,#2a18224d 68%,transparent); }
+.ds-web [data-ds-heading-font] > .ds-title-glyphs { display:block; transform-origin:left top; }
+svg[data-ds-heading-font] { overflow:visible; }
 .ds-project-mast { padding-block:30px 40px; }
 .ds-topline { display:flex; justify-content:space-between; align-items:center; font-size:12px; }
 .ds-topline a { color:#b3a4af; }
@@ -39,7 +51,7 @@ body.scrapbook-inner.e3-card-dark.dual-screen-web-case {
 .ds-native-5 [data-node-id="1154:49647"] { z-index:-1; pointer-events:none; mask-image:linear-gradient(to bottom,black,black 28%,transparent 58%); }
 .ds-overview-canvas { position:relative; aspect-ratio:1920 / 975; container-type:inline-size; --ds-scale:calc(100cqw / 1920px); }
 .ds-overview-stage { position:absolute; width:1920px; height:975px; transform:scale(var(--ds-scale)); transform-origin:top left; }
-.ds-overview-stage h2 { position:absolute; left:96px; top:20px; margin:0; font:700 40px/56px var(--title-font); color:#fffafd; }
+.ds-overview-stage h2 { position:absolute; left:96px; top:20px; margin:0; font:700 52px/72.8px var(--title-font); color:#fffafd; }
 .ds-overview-description { position:absolute; left:96px; top:97px; margin:0; font:500 28px/44px var(--body-font); color:#d9cbd5; }
 .ds-overview-cards { position:absolute; left:0; top:178px; width:1920px; height:770px; }
 .ds-overview-card { position:absolute; left:var(--card-left); top:0; width:467px; height:770px; }
@@ -150,6 +162,8 @@ body.scrapbook-inner.e3-card-dark.dual-screen-web-case {
 .ds-native-8 [data-name="瞬间 / 实录"]:hover,.ds-native-8 [data-name="瞬间 / 实录"]:focus-within { filter:brightness(1.12) drop-shadow(0 8px 20px #ffa5d118); }
 /* Only small screens reflow: all original type, media and details remain grouped. */
 @media(max-width:760px) {
+  .ds-native-section[data-ds-surface="panel"]::before { inset:-20px -10px -24px; border-radius:22px; }
+  .ds-atmosphere { background-size:100% 100%; }
   .dual-screen-web-case .header-inner { width:100%; padding-inline:12px; }
   .ds-project-mast { padding-block:25px 28px; }
   .ds-topline { font-size:10px; }

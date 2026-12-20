@@ -10,6 +10,33 @@ from html import escape
 
 SOURCE = Path(__file__).resolve().parent
 
+# Only primary narrative titles; UI labels, card titles and numbers keep their hierarchy.
+MAIN_TITLES = {
+    2: {'1167:49567': 79.54}, 3: {'1167:49589': 38.4, '1167:49601': 38.4},
+    4: {'1167:49615': 51.62}, 5: {'1166:49587': 62},
+    6: {'1166:49588': 62}, 7: {'1166:49589': 62},
+    8: {'1166:49590': 53.58}, 9: {'1174:63051': 50.4375},
+    10: {'1168:49557': 50.46}, 13: {'1166:49592': 53.01},
+    14: {'1166:49594': 52.78}, 15: {'1166:49595': 52.2},
+    18: {'1166:49596': 49.28}, 19: {'1166:49597': 49.84},
+    20: {'1166:49598': 58.7552}, 21: {'1166:49599': 51.04},
+    22: {'1166:49604': 66.96}, 27: {'1143:51435': 64},
+    28: {'1183:49631': 64}, 29: {'1143:51535': 48.64},
+    30: {'1143:51539': 64},
+}
+
+
+def mark_main_titles(figure, index):
+    for node, size in MAIN_TITLES.get(index, {}).items():
+        figure, count = re.subn(
+            rf'(<(?:p|svg)\b[^>]*data-node-id="{re.escape(node)}"[^>]*)(>)',
+            rf'\1 data-ds-heading-font="{size}"\2', figure, count=1)
+        assert count == 1, f'Missing original heading: {node}'
+    if index == 1:
+        figure = figure.replace('class="live-history-native-title"',
+                                'class="live-history-native-title" data-ds-heading-font="52.64"')
+    return figure
+
 
 def strip_metadata_divs(source):
     starts = [match for match in re.finditer(r'<div\b[^>]*>', source)
@@ -73,6 +100,7 @@ def native_sections(root):
     sections = []
     for index, (anchor, title, start, end) in enumerate(settings, 1):
         figure = figures[index]
+        figure = mark_main_titles(figure, index)
         figure = re.sub(r'<header\b.*?</header>|<footer\b.*?</footer>', '', figure, flags=re.S)
         figure = strip_metadata_divs(figure)
         if index == 30:
@@ -87,7 +115,9 @@ def native_sections(root):
         figure = figure.replace('，可横向滚动查看', '').replace(' tabindex="0"', '')
         sections.append(
             f'<section class="ds-container ds-native-section ds-native-{index}" id="{anchor}" '
-            f'aria-label="{title}" data-ds-section style="--ds-start:{start};--ds-end:{end};--ds-ratio:1920 / {end-start}">'
+            f'aria-label="{title}" data-ds-section '
+            f'data-ds-surface="{"panel" if index in (8, 14, 22, 27) else "wash" if index in (9, 21, 30) else "open"}" '
+            f'style="--ds-start:{start};--ds-end:{end};--ds-ratio:1920 / {end-start}">'
             f'<p class="ds-section-label">{index:02d} / {title}</p>{figure}</section>')
     content = '\n'.join(sections)
     def still_metadata(match):

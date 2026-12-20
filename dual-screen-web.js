@@ -28,6 +28,36 @@
   const revealObservers = new Set();
   const motionDisposers = new Set();
   let alignmentFrame=0;
+  let headingFrame=0;
+  function alignHeadings(){
+    headingFrame=0;
+    // Use the dominant original 52px title at the full article scale, including
+    // titles reparented into half-width story units. Scale glyphs, not positioning nodes.
+    const size=compact.matches?25:Math.max(26,root.querySelector('.ds-project-mast').getBoundingClientRect().width/1920*52);
+    root.style.setProperty('--ds-heading-pixels',`${size}px`);
+    root.querySelectorAll('[data-ds-heading-font]').forEach(node=>{
+      if(compact.matches&&node.closest('.ds-mobile-diagram'))return;
+      const svg=node instanceof SVGElement;
+      let glyphs=node.querySelector(':scope > [data-ds-title-glyphs]');
+      if(!glyphs){
+        glyphs=svg?document.createElementNS('http://www.w3.org/2000/svg','g'):document.createElement('span');
+        glyphs.dataset.dsTitleGlyphs='';
+        if(!svg)glyphs.className='ds-title-glyphs';
+        glyphs.append(...node.childNodes);node.append(glyphs);
+      }
+      const width=svg?Number(node.getAttribute('width')):node.offsetWidth;
+      const scale=node.getBoundingClientRect().width/width;
+      if(!scale||!Number.isFinite(scale))return;
+      const ratio=size/(Number(node.dataset.dsHeadingFont)*scale);
+      node.dataset.dsHeadingScale=ratio;
+      if(svg)glyphs.setAttribute('transform',`scale(${ratio})`);
+      else {
+        glyphs.style.transformOrigin=getComputedStyle(node).textAlign==='center'?'center top':'left top';
+        glyphs.style.transform=`scale(${ratio})`;
+      }
+    });
+  }
+  function scheduleHeadings(){if(!headingFrame)headingFrame=requestAnimationFrame(alignHeadings);}
   const observer = new ResizeObserver(entries => {
     entries.forEach(({target,contentRect}) => {
       if (target.matches('.ds-ring')) rings.get(target)?.();
@@ -40,6 +70,7 @@
     if(layoutDeck&&!alignmentFrame)alignmentFrame=requestAnimationFrame(alignLayout);
     if(techDeck&&!techFrame)techFrame=requestAnimationFrame(alignTech);
     if(editorScene&&!editorFrame)editorFrame=requestAnimationFrame(editorScene.align);
+    scheduleHeadings();
   });
   // Once a slide is triggered, its playback owns the transition to a full endpoint.
   function slidePlayback({stable,frames,duration,render,settle}){
@@ -1132,6 +1163,7 @@
     root.querySelectorAll('.live-framework-canvas,.ds-overview-canvas').forEach(canvas=>observer.observe(canvas));
     units.forEach(node=>observer.observe(node));
     reduceMedia();
+    scheduleHeadings();
     requestAnimationFrame(()=>{if(techDeck)alignTech();if(editorScene)editorScene.align();update();});
   }
   compact.addEventListener('change',layout);layout();
@@ -1154,5 +1186,5 @@
     updateTech();if(editorScene)editorScene.update();
   }
   addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(update);}},{passive:true});update();
-  addEventListener('resize',()=>{if(techDeck&&!techFrame)techFrame=requestAnimationFrame(alignTech);if(editorScene&&!editorFrame)editorFrame=requestAnimationFrame(editorScene.align);if(!scheduled){scheduled=true;requestAnimationFrame(update);}},{passive:true});
+  addEventListener('resize',()=>{scheduleHeadings();if(techDeck&&!techFrame)techFrame=requestAnimationFrame(alignTech);if(editorScene&&!editorFrame)editorFrame=requestAnimationFrame(editorScene.align);if(!scheduled){scheduled=true;requestAnimationFrame(update);}},{passive:true});
 })();
