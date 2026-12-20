@@ -66,7 +66,7 @@ def apply_scrapbook_shell(page, slug, is_project):
     page = re.sub(r'(class="edition-three e3-case)(?! scrapbook-inner)', r'\1 scrapbook-inner', page, count=1)
     page = re.sub(
         r'(<meta name="theme-color" content=")[^"]*',
-        lambda m: m[1] + ("#24212b" if dark else "#f8f7f3"),
+        lambda m: m[1] + ("#0d0b13" if slug == "douyin-esports" else "#24212b" if dark else "#f8f7f3"),
         page,
         count=1,
     )
@@ -109,6 +109,10 @@ def build_edition3():
         page = page.replace('https://yuki-design.yuki3316950442.chatgpt.site', origin)
         (path).write_text(page)
     (DIST / "work" / "momoyu-ugc.html").write_text((ROOT / "momoyu-ugc-case.html").read_text())
+    from douyin_esports_case import render_douyin_esports
+    (DIST / "work" / "douyin-esports.html").write_text(render_douyin_esports(origin, DIST))
+    from worldbook_growth_case import render_worldbook_growth
+    (DIST / "work" / "worldbook-growth.html").write_text(render_worldbook_growth(origin, DIST))
     from site_base import head
     for slug in ("spring-gala", "game-link", "game-events"):
         project = projects[slug]

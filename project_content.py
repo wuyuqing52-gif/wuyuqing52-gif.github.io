@@ -100,7 +100,7 @@ def render_block(b):
 
 def render_review_full():
  data=json.loads((Path(__file__).parent/'review-full.json').read_text())
- toc='<nav class="case-contents" aria-label="项目介绍目录"><span class="eyebrow">项目介绍 / CONTENTS</span><ol>'+''.join(f'<li><a href="#review-{i:02}"><span>{i:02}</span>{e(s["title"])}</a></li>' for i,s in enumerate(data['sections'],1))+'</ol></nav>'
+ toc='<nav class="case-contents" aria-label="项目介绍目录"><span class="eyebrow">项目介绍</span><ol>'+''.join(f'<li><a href="#review-{i:02}"><span>{i:02}</span>{e(s["title"])}</a></li>' for i,s in enumerate(data['sections'],1))+'</ol></nav>'
  chapters=''.join(f'<section class="case-chapter" id="review-{i:02}" data-case-chapter><div class="chapter-heading"><span>{i:02}</span><h2>{e(s["title"])}</h2></div>'+''.join(render_block(b) for b in s['blocks'])+'</section>' for i,s in enumerate(data['sections'],1))
  return '<div class="case-reading">'+toc+'<article class="case-full-intro" aria-label="AI工作流完整项目介绍">'+chapters+'</article></div>'
 

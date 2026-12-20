@@ -123,6 +123,8 @@ def build_font_subsets(output, pages):
 
 def build_image_preview(output, source_url, cache):
     location = urlsplit(source_url)
+    if location.path.startswith(("/assets/douyin-esports/", "/demos/esports/assets/")):
+        return None
     if location.scheme or location.netloc:
         return None
     path = (output / unquote(location.path).lstrip("/")).resolve()
@@ -163,6 +165,8 @@ def build_image_preview(output, source_url, cache):
 
 def build_responsive_previews(output, source_url, cache):
     location = urlsplit(source_url)
+    if location.path.startswith(("/assets/douyin-esports/", "/demos/esports/assets/")):
+        return None
     if location.scheme or location.netloc:
         return None
     path = (output / unquote(location.path).lstrip("/")).resolve()

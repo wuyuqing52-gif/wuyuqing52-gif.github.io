@@ -12,6 +12,8 @@ FEATURED = (
     ("ai-review", "AI工作流", "设计提效", "scrapbook/review-paper-cover", None),
     ("spring-gala", "抖音游戏新春会", "活动设计", "edition3/spring-main", "edition3/spring-detail"),
     ("momoyu-ugc", "摸摸鱼 UGC 视频专项", "体验增长", "momoyu-ugc/slide-03-960", None),
+    ("worldbook-growth", "世界书增长专项", "B端平台", "worldbook-growth/cover", None),
+    ("douyin-esports", "抖音游戏赛事", "直播体验", "douyin-esports/cover", None),
 )
 EMAIL = "435456341@qq.com"
 
@@ -36,17 +38,18 @@ def photo(name, caption, alt, eager=False):
 
 def project_card(featured, project):
     slug, title, category, cover, detail = featured
+    cover_extension = "png" if slug == "douyin-esports" else "webp"
     tags = "".join(f"<li>{escape(tag)}</li>" for tag in project["tags"])
     detail_image = (
         f'\n            <img class="project-detail" src="/assets/{detail}.webp" alt="" loading="lazy" decoding="async">'
         if detail else ""
     )
-    return f'''<article class="project" id="project-{slug}">
+    return f'''<article class="project" id="project-{slug}"{' data-redbook-hidden' if slug == 'worldbook-growth' else ''}>
       <a class="project-link" href="/work/{slug}.html" aria-labelledby="title-{slug}" aria-describedby="tags-{slug}">
         <div class="project-folder">
           <div class="folder-tab">{category}</div>
           <div class="project-art" aria-hidden="true">
-            <img class="project-main" src="/assets/{cover}.webp" alt="" loading="lazy" decoding="async">{detail_image}
+            <img class="project-main" src="/assets/{cover}.{cover_extension}" alt="" loading="lazy" decoding="async">{detail_image}
           </div>
         </div>
         <div class="project-copy">

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const base = 'https://redbook-admin.yuki3316950442.chatgpt.site';
-  const ids = ['dual-screen', 'ai-game', 'ai-review', 'spring-gala', 'momoyu-ugc'];
+  const ids = ['dual-screen', 'ai-game', 'ai-review', 'spring-gala', 'momoyu-ugc', 'worldbook-growth', 'douyin-esports'];
   const isRoot = location.pathname === '/' || location.pathname === '/index.html';
   const onRedbook = isRoot || location.pathname === '/resume.html' || /^\/work\/[a-z-]+\.html$/.test(location.pathname);
   if (!onRedbook || window.top !== window.self) return;
@@ -16,9 +16,10 @@
   const style = document.createElement('style');
   style.textContent = '[data-redbook-hidden]{display:none!important}.redbook-visibility-pending .projects{visibility:hidden}#redbook-share-status{margin:24px auto;padding:18px 24px;max-width:1000px;font-size:16px;line-height:1.8;text-align:center}#redbook-share-status[hidden]{display:none}';
   document.head.append(style);
-  const key = 'redbook-visibility-v1';
-  const valid = data => data && Number.isSafeInteger(data.revision) && data.visibility && ids.every(id => typeof data.visibility[id] === 'boolean' || (!isShare && id === 'momoyu-ugc' && !Object.hasOwn(data.visibility, id)));
-  const validOrder = order => Array.isArray(order) && order.length === ids.length && new Set(order).size === ids.length && order.every(id => ids.includes(id));
+  const key = 'redbook-visibility-github-v1';
+  let provider = '';
+  const valid = data => data && Number.isSafeInteger(data.revision) && data.visibility && ids.every(id => typeof data.visibility[id] === 'boolean' || ((id === 'douyin-esports' || id === 'worldbook-growth' || (!isShare && id === 'momoyu-ugc')) && !Object.hasOwn(data.visibility, id)));
+  const validOrder = order => Array.isArray(order) && order.length > 0 && order.length <= ids.length && new Set(order).size === order.length && order.every(id => ids.includes(id));
   let configReady = !isShare;
   let initialTracked = false;
   let statusNode;
@@ -33,8 +34,9 @@
     statusNode.textContent = text;
     statusNode.hidden = !text;
   }
+  const isHidden = (data, id) => data.visibility[id] === false || ((id === 'worldbook-growth' || (isShare && id === 'douyin-esports')) && !Object.hasOwn(data.visibility, id));
   function apply(data) {
-    const order = validOrder(data.order) ? data.order : ids;
+    const order = validOrder(data.order) ? [...data.order, ...ids.filter(id => !data.order.includes(id))] : ids;
     if (isRoot) {
       const container = document.querySelector('.projects');
       const elements = order.map(id => cards.get(id)).filter(card => card && card.parentElement === container);
@@ -42,12 +44,12 @@
       if (container && elements.some((card, index) => current[index] !== card)) elements.forEach(card => container.appendChild(card));
     }
     ids.forEach(id => {
-      const hidden = data.visibility[id] === false;
+      const hidden = isHidden(data, id);
       cards.get(id)?.toggleAttribute('data-redbook-hidden', hidden);
       document.querySelectorAll(`.header-shortcuts a[href^="/work/${id}.html"]`).forEach(link => link.toggleAttribute('data-redbook-hidden', hidden));
     });
     if (isRoot) {
-      const none = ids.every(id => data.visibility[id] === false);
+      const none = ids.every(id => isHidden(data, id));
       document.getElementById('work')?.toggleAttribute('data-redbook-hidden', none);
       workLinks.forEach(node => node.toggleAttribute('data-redbook-hidden',none));
     }
@@ -72,6 +74,7 @@
       } catch {}
     });
   }
+  apply({visibility:{'worldbook-growth':false}});
   let cached = false;
   if(isShare) {
     apply({visibility:Object.fromEntries(ids.map(id=>[id,false]))});
@@ -86,19 +89,34 @@
     if(isShare && !tokenValid) {unavailable('此分享链接暂不可用，请联系分享者获取新链接。');return;}
     pending = true;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+    const timer = setTimeout(() => controller.abort(), 10000);
     let missing = false;
     try {
-      const response = await fetch(base + '/api/visibility' + (isShare ? '?view='+encodeURIComponent(token) : ''), {cache:'no-store',credentials:'omit',signal:controller.signal});
-      missing = response.status === 404;
-      if (!response.ok) throw new Error('Configuration unavailable');
-      const data = await response.json();
-      if (!valid(data) || (isShare && !validOrder(data.order))) throw new Error('Invalid configuration');
+      const configResponse = await fetch('/redbook-config.json?poll='+Date.now(), {cache:'no-store',credentials:'omit',signal:controller.signal});
+      if(!configResponse.ok) throw new Error('Configuration unavailable');
+      const config=await configResponse.json();
+      if(config.schemaVersion!==1 || !['github','gpt'].includes(config.provider) || !Number.isSafeInteger(config.revision) || config.revision<1 || !Array.isArray(config.profiles)) throw new Error('Invalid configuration');
+      provider=config.provider;
+      let data;
+      if(provider==='github') {
+        if(isShare) {
+          const matches=config.profiles.filter(profile=>profile.token===token);
+          const profile=matches.length===1?matches[0]:null;
+          if(!profile || profile.enabled!==true) {missing=true;throw new Error('Share unavailable');}
+          data=profile;
+        } else data=config.default;
+      } else {
+        const response=await fetch(base+'/api/visibility'+(isShare?'?view='+encodeURIComponent(token):''),{cache:'no-store',credentials:'omit',signal:controller.signal});
+        missing=response.status===404;
+        if(!response.ok)throw new Error('Configuration unavailable');
+        data=await response.json();
+      }
+      if(!valid(data) || !validOrder(data.order))throw new Error('Invalid configuration');
       apply(data);
       configReady = true;
       if(isShare) {
         document.documentElement.classList.remove('redbook-share-pending');
-        message(isRoot && ids.every(id=>data.visibility[id]===false) ? '此分享方案暂未展示项目。' : '');
+        message(isRoot && ids.every(id => isHidden(data, id)) ? '此分享方案暂未展示项目。' : '');
       } else {try {localStorage.setItem(key,JSON.stringify(data));}catch{}}
       trackInitial();
     } catch {
@@ -107,7 +125,7 @@
     } finally {clearTimeout(timer);document.documentElement.classList.remove('redbook-visibility-pending');pending = false;}
   }
   function enabled() {
-    if (!['yuki52.com','www.yuki52.com'].includes(location.hostname) || !configReady) return false;
+    if (provider !== 'gpt' || !['yuki52.com','www.yuki52.com'].includes(location.hostname) || !configReady) return false;
     if (preview) return false;
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return false;
     try {if(localStorage.getItem('redbook-analytics-disabled') === '1')return false;}catch{}
@@ -128,7 +146,7 @@
     void fetch(base+'/api/collect',{method:'POST',body,headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',cache:'no-store',keepalive:true}).catch(()=>{});
   }
   function trackInitial() {
-    if(initialTracked || document.hidden || !configReady)return;
+    if(provider!=='gpt' || initialTracked || document.hidden || !configReady)return;
     initialTracked = true;
     send('pageview',page);
   }

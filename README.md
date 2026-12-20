@@ -38,3 +38,12 @@
 数据概览统计浏览、项目点击、来源类别、设备类别以及估算日访客。仅 redbook 主站接入，website 和旧版入口不采集。统计不使用 Cookie，不保存完整 IP，按北京时间汇总，保留约 90 天，遵循 DNT/GPC 和隐私页的停用选择。
 
 `runtime/` 存放前台脚本与隐私、后台跳转页。`redbook_runtime.py` 在构建结束后加入 root、resume 和 work 页面，不改动其他版本目录。后台源码位于工作区的 `sites/redbook-admin`。
+
+
+## 世界书增长专项
+
+新增项目使用 Figma 正式演示页 00–28，共 29 页。保留原画布比例、文字和素材，外层沿用项目标题、章节目录和页脚，并使用亮色背景。构建由 `worldbook_growth_case.py` 和 `worldbook-growth-slides.json` 生成。素材、专属样式和放大交互保存于 `dist/assets/worldbook-growth/`、`dist/worldbook-growth*.css` 和 `dist/worldbook-growth.js`。详细说明见 `worldbook-growth-notes.md`。
+
+## 抖音游戏赛事
+
+新增 24 张原始画板和五个交互组件，项目路径为 `/work/douyin-esports.html`。构建入口为 `douyin_esports_case.py`，详细说明与验收记录见 `douyin-esports-notes.md`。赛事素材保留原始格式，不参与发布时的有损预览压缩。

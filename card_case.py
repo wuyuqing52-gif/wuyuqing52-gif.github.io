@@ -85,6 +85,6 @@ def render_card_case():
         )
     return (
         '<div class="case-reading card-case-reading"><nav class="case-contents" aria-label="卡牌案例目录">'
-        '<span class="eyebrow">案例复盘 / CONTENTS</span><ol>' + "".join(links) + '</ol></nav>'
+        '<span class="eyebrow">案例复盘</span><ol>' + "".join(links) + '</ol></nav>'
         '<article aria-label="AI 卡牌游戏设计项目案例复盘">' + "".join(sections) + '</article></div>'
     )
