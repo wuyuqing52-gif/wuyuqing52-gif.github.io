@@ -35,8 +35,8 @@
     // titles reparented into half-width story units. Scale glyphs, not positioning nodes.
     const size=compact.matches?25:Math.max(26,root.querySelector('.ds-project-mast').getBoundingClientRect().width/1920*52);
     root.style.setProperty('--ds-heading-pixels',`${size}px`);
-    const center=()=>{const r=root.querySelector('.ds-project-mast').getBoundingClientRect();return r.left+r.width/2;};
-    const centerNode=(node,target,scale)=>{const r=target.getBoundingClientRect();node.style.translate=`${(center()-r.left-r.width/2)/scale}px 0`;};
+    const center=node=>{const panel=node.closest('.ds-tech-track .ds-native-section');const r=(panel||root.querySelector('.ds-project-mast')).getBoundingClientRect();return r.left+r.width/2;};
+    const centerNode=(node,target,scale)=>{const r=target.getBoundingClientRect();node.style.translate=`${(center(node)-r.left-r.width/2)/scale}px 0`;};
     root.querySelectorAll('[data-ds-heading-font]').forEach(node=>{
       if(compact.matches&&node.closest('.ds-mobile-diagram'))return;
       node.style.translate='none';

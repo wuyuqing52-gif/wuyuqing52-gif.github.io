@@ -173,7 +173,7 @@ svg[data-ds-heading-font] { overflow:visible; }
   .ds-overview-stage { position:relative; width:100%; height:auto; transform:none; }
   .ds-overview-stage h2 { position:static; width:100%; font-size:25px; line-height:1.5; }
   .ds-overview-description { position:static; width:100%; margin-top:14px; font-size:14px; line-height:1.8; }
-  :is(#live-framework-origin,#ds-exploration,#ds-pivot,#ds-metrics,#ds-survey,#ds-goals,#ds-strategy,#ds-solution,#ds-feedback) :is(.ds-mobile-title,.ds-mobile-description) { text-align:center; }
+  :is(#live-framework-origin,#ds-scenarios,#ds-exploration,#ds-mechanism-merged,#ds-mechanism-split,#ds-pivot,#ds-interface,#ds-metrics,#ds-survey,#ds-goals,#ds-strategy,#ds-solution,#ds-feedback) :is(.ds-mobile-title,.ds-mobile-description) { text-align:center; }
   .ds-overview-cards { position:relative; top:auto; width:100%; height:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; margin-top:30px; }
   .ds-overview-card { position:relative; left:auto; width:100%; height:auto; }
   .ds-overview-card-content { padding:39px 13px 24px; }

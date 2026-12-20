@@ -32,14 +32,15 @@ def mark_main_titles(figure, index):
         figure, count = re.subn(
             rf'(<(?:p|svg|img)\b[^>]*data-node-id="{re.escape(node)}"[^>]*)(>)',
             rf'\1 data-ds-heading-font="{size}"' +
-            (' data-ds-center-title' if index in (10, 14, 16, 17, 21, 22, 27, 29) else '') + r'\2', figure, count=1)
+            (' data-ds-center-title' if index in (8, 10, 14, 15, 16, 17, 21, 22, 27, 29) else '') + r'\2', figure, count=1)
         assert count == 1, f'Missing original heading: {node}'
     if index == 1:
         figure = figure.replace('class="live-history-native-title"',
                                 'class="live-history-native-title" data-ds-heading-font="52.64" data-ds-center-title')
         figure = figure.replace('class="live-history-native-description"',
                                 'class="live-history-native-description" data-ds-center-copy')
-    for node in {10: ['1146:49066'], 14: ['1143:50175'], 22: ['1149:49031']}.get(index, []):
+    for node in {10: ['1146:49066'], 11: ['1147:49016'], 12: ['1147:49026'],
+                 14: ['1143:50175'], 15: ['1143:50274'], 22: ['1149:49031']}.get(index, []):
         figure = re.sub(rf'(<p\b[^>]*data-node-id="{node}"[^>]*)(>)',
                         r'\1 data-ds-center-copy\2', figure, count=1)
     return figure
