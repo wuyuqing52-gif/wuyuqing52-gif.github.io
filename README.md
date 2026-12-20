@@ -44,6 +44,8 @@
 
 新增项目使用 Figma 正式演示页 00–28，共 29 页。保留原画布比例、文字和素材，外层沿用项目标题、章节目录和页脚，并使用亮色背景。构建由 `worldbook_growth_case.py` 和 `worldbook-growth-slides.json` 生成。素材、专属样式和放大交互保存于 `dist/assets/worldbook-growth/`、`dist/worldbook-growth*.css` 和 `dist/worldbook-growth.js`。详细说明见 `worldbook-growth-notes.md`。
 
+连续网页版由 `worldbook_growth_web.py` 在构建结束后生成，保留全部 28 个可见单元；原稿数据与隐藏状态保持。原版入口为 `/work/worldbook-growth-slides.html`，适配与验证见 [世界书连续网页适配](worldbook-growth-web-notes.md)。
+
 ## 抖音游戏赛事
 
 新增 24 张原始画板和五个交互组件，项目路径为 `/work/douyin-esports.html`。构建入口为 `douyin_esports_case.py`，详细说明与验收记录见 `douyin-esports-notes.md`。赛事素材保留原始格式，不参与发布时的有损预览压缩。

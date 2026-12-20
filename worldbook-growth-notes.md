@@ -1,5 +1,7 @@
 # 世界书增长专项
 
+当前连续网页适配位于实验分支 `codex/redbook-worldbook-growth-web`，覆盖全部 28 个可见内容单元。共享背景、章节转折切割、手机内容单元与原交互的说明及验证见 [连续网页适配](worldbook-growth-web-notes.md)；完整原版保留在 `/work/worldbook-growth-slides.html`。以下记录原稿迁移与此前更新。
+
 新增项目位于 redbook 分支，路由为 `/work/worldbook-growth.html`。首页项目入口放在现有五个项目之后。
 
 使用 Figma 指定组中可见的 00–28 共 29 张正式页面。原组的四张隐藏存档保留在原 Figma 中，网页不展示存档内容。页面没有自行新增的入场动画，原稿没有演示页动画时间线。
