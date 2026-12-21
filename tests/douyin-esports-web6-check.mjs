@@ -13,7 +13,7 @@ async function load(options={}){
 try{
  const page=await load(),errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
- assert.equal(await page.locator('.ecw-unit').count(),14);
+ assert.equal(await page.locator('.ecw-unit').count(),17);
  assert.equal(await page.locator('.ecw-nav a').count(),6);
  assert.equal(await page.locator('[data-esports]').count(),5);
  assert.equal(await page.locator('[data-ec-zoom]').count(),0);
@@ -28,7 +28,7 @@ try{
    assert.equal(await unit.locator('.ecw-heading h2').evaluate(el=>getComputedStyle(el).textAlign),'center');
    if(width===1440||width===390)await unit.screenshot({path:out+'/'+width+'-'+number+'.png'});
   }
-  const scope=width>760?'#es-page-13 > .ec-canvas':'#es-page-13 .ecw-mobile';
+  const scope='#es-page-13 .ecw-state:not([data-ecw-clone])';
   for(const id of ['1450:68475','1450:68549','1450:68624','1450:68698','1450:68773','1450:68847','1450:68922','1450:69100','1450:69279','1450:69353','1450:69428','1450:69606','1450:69785','1450:69963']){
    assert.equal(await page.locator(scope+' [data-node-id="'+id+'"]').count(),1,'missing state '+id);
   }
@@ -62,5 +62,5 @@ try{
   else assert.equal(await fallback.locator('[data-ecw-step]').first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
   await fallback.close();
  }
- console.log('PASS: 02–15, seven paired states, two entry paths, five unclipped/top-aligned phones, six widths, keyboard focus, original rating state across responsive moves, no-JS/reduced motion, no errors.');
+ console.log('PASS: 17 continuous units, seven original paired states, two entry paths, five unclipped/top-aligned phones, six widths, keyboard focus, original rating state across responsive moves, no-JS/reduced motion, no errors.');
 }finally{await browser.close();}

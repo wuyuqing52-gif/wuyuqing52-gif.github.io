@@ -34,6 +34,43 @@
  compact.addEventListener('change',mobileLayout);reduced.addEventListener('change',mobileLayout);
  document.querySelector('.ec-demo-viewer').addEventListener('close',()=>requestAnimationFrame(mobileLayout));
  new ResizeObserver(storyLayout).observe(visual);mobileLayout();
+ // One original group per state (dark + light card). Copies are inert and only
+ // bridge the loop; hover never stops the continuous presentation.
+ document.querySelectorAll('[data-ecw-marquee]').forEach(gallery=>{
+  const viewport=gallery.querySelector('.ecw-state-list'),track=gallery.querySelector('.ecw-state-track'),button=gallery.querySelector('[data-ecw-marquee-pause]');
+  const originals=[...track.children];let copies=[],period=0,position=0,visible=false,ready=false,paused=false,focused=false,manualUntil=0,frame=0,last=0,timer;
+  function layout(){
+   const previous=period;period=copies.length?copies[0].offsetLeft-originals[0].offsetLeft:0;
+   if(period&&previous&&previous!==period){viewport.scrollLeft=(viewport.scrollLeft/previous%1)*period;position=viewport.scrollLeft;track.style.transform='';}
+   sync();
+  }
+  function build(){
+   copies.forEach(copy=>copy.remove());copies=[];
+   if(!reduced.matches){copies=originals.map(node=>{const copy=node.cloneNode(true);copy.setAttribute('aria-hidden','true');copy.inert=true;copy.dataset.ecwClone='';track.append(copy);return copy;});}
+   gallery.classList.toggle('is-enhanced',!reduced.matches);layout();sync();
+  }
+  function running(){return visible&&ready&&!document.hidden&&!reduced.matches&&!paused&&!focused&&performance.now()>=manualUntil&&period>0;}
+  function tick(time){
+   frame=0;if(!running()){last=0;return;}
+   if(last){
+    position=(position+Math.min(time-last,50)*.026)%period;viewport.scrollLeft=position;
+    // scrollLeft is rounded on some browsers; retain the fractional motion.
+    track.style.transform=`translate3d(${viewport.scrollLeft-position}px,0,0)`;
+   }
+   last=time;frame=requestAnimationFrame(tick);
+  }
+  function sync(){
+   if(running()){if(!frame){position=viewport.scrollLeft;last=0;frame=requestAnimationFrame(tick);}}
+   else{cancelAnimationFrame(frame);frame=0;last=0;track.style.transform='';}
+  }
+  function manual(){manualUntil=performance.now()+3500;clearTimeout(timer);sync();timer=setTimeout(sync,3550);}
+  button.addEventListener('click',()=>{paused=!paused;button.setAttribute('aria-pressed',String(paused));button.textContent=paused?'继续滚动':'暂停滚动';sync();});
+  viewport.addEventListener('pointerdown',manual,{passive:true});viewport.addEventListener('wheel',manual,{passive:true});
+  viewport.addEventListener('focusin',()=>{focused=true;sync();});viewport.addEventListener('focusout',()=>{focused=false;sync();});
+  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.05}).observe(viewport);
+  new ResizeObserver(layout).observe(viewport);reduced.addEventListener('change',build);document.addEventListener('visibilitychange',sync);
+  Promise.all([...track.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))).then(()=>{ready=true;sync();});build();
+ });
  // Inspect the original parallel flow, without hiding or replacing any screen.
  const stepButtons=[...document.querySelectorAll('[data-ecw-step]')];
  stepButtons[0]?.parentElement.classList.add('is-enhanced');

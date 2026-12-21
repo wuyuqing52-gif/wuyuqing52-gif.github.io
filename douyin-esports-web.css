@@ -36,6 +36,8 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-web .ec-chapter:first-child .ecw-unit:first-child{margin-top:30px}
 .ecw-web .ec-chapter .ec-figure:not(.ecw-figure){margin-top:124px}
 .ecw-web .ec-chapter .ec-figure:not(.ecw-figure):first-child{margin-top:0}
+.ecw-band{position:relative;isolation:isolate;margin-top:124px;padding-block:80px;border-radius:56px}
+.ecw-band-discussion{background:radial-gradient(ellipse 1300px 1100px at 92% 3%,#464f8626,transparent 80%),radial-gradient(ellipse 1450px 1600px at 3% 75%,#674b7920,transparent 85%),#11101c}
 .ecw-region{position:relative;container-type:inline-size;width:100%;overflow:hidden}
 .ecw-region-canvas{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(calc(100cqw / (var(--ecw-width) * 1px))) translate(calc(-1px * var(--ecw-x)),calc(-1px * var(--ecw-y)));font-family:'PingFang SC',sans-serif;color:white;line-height:normal;font-size:16px}
 .ecw-region-canvas,.ecw-region-canvas *{box-sizing:border-box;border-width:0;border-style:solid}
@@ -127,8 +129,15 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-unit-12 .ec-canvas [data-figma-slot="1467:60891"]{opacity:.45;mask-image:linear-gradient(to bottom,black 0%,black 28%,transparent 52%)}
 .ecw-unit-12 .ec-canvas :is([data-figma-slot="1467:62118"],[data-figma-slot="1467:62795"]){transition:filter .25s ease}
 .ecw-unit-12 .ec-canvas :is([data-figma-slot="1467:62118"],[data-figma-slot="1467:62795"]):hover{filter:brightness(1.08)}
-.ecw-state-list{display:grid;grid-template-columns:minmax(0,1fr);gap:48px}
-.ecw-state{min-width:0;max-width:480px;width:100%;margin-inline:auto}
+.ecw-unit-11 .ecw-figure{aspect-ratio:auto;container-type:normal}
+.ecw-unit-11 .ecw-figure>.ec-canvas{display:none}
+.ecw-unit-11 .ecw-mobile{display:block}
+.ecw-state-list{overflow-x:auto;overflow-y:hidden;scroll-behavior:auto;scrollbar-width:thin;overscroll-behavior-inline:contain;padding-block:8px 20px}
+.ecw-state-track{display:flex;gap:32px;width:max-content}
+.ecw-state{flex:0 0 auto;min-width:0;width:clamp(270px,26vw,387px)}
+.ecw-state-controls{display:flex;justify-content:flex-end;min-height:30px;margin-bottom:12px}
+.ecw-state-controls button{display:none;padding:4px 10px;border:1px solid #a992d33d;border-radius:5px;background:transparent;color:#b9b0cb;font:12px/1.5 'PingFang SC',sans-serif;cursor:pointer}
+.ecw-state-carousel.is-enhanced .ecw-state-controls button{display:block}
 .ecw-state h3,.ecw-live-step h3{margin:0 0 20px;text-align:center;font:600 20px/1.6 'PingFang SC',sans-serif;color:#d2c1ef}
 .ecw-rating-paths{display:grid;gap:64px}
 .ecw-rating-path{min-width:0}
@@ -137,13 +146,32 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-live-step{min-width:0;text-align:center}
 .ecw-live-step-art{max-width:260px;margin-inline:auto}
 .ecw-live-step:last-child .ecw-live-step-art{max-width:207px}
+.ecw-half-rating-art{max-width:600px;margin:36px auto 0}
+.ecw-detail-pair{display:grid;gap:48px;max-width:600px;margin:36px auto 0}
+.ecw-reply-steps{display:grid;gap:52px;grid-template-columns:minmax(0,1fr)}
+.ecw-reply-step h3{margin:0 0 20px;text-align:center;font:600 20px/1.6 'PingFang SC',sans-serif;color:#d2c1ef}
+.ecw-reply-step>.ecw-region{max-width:289px;margin-inline:auto}
+.ecw-reply-step:nth-child(1)>.ecw-region{max-width:219px}
+.ecw-reply-step:nth-child(2)>.ecw-region{max-width:213px}
+.ecw-unit-14 .ec-canvas [data-figma-slot="1465:58302"],.ecw-unit-15 .ec-canvas [data-figma-slot="1465:62520"]{opacity:.35;mask-image:linear-gradient(to bottom,black 0%,black 28%,transparent 52%)}
+.ecw-unit-16 .ec-canvas [data-name^="界面 /"]{transition:filter .25s}
+.ecw-unit-16 .ec-canvas [data-name^="界面 /"]:hover{filter:brightness(1.06)}
+/* Exact original inside stroke: three gradient stops, 1.5px, 28px corners. */
+.ecw-web .ec-canvas [data-node-id="1456:117429"]{border-width:0!important}
+.ecw-web .ec-canvas [data-node-id="1456:117429"]::before{content:"";position:absolute;inset:0;border-radius:28px;padding:1.5px;pointer-events:none;background:linear-gradient(95.217deg,rgba(219,217,255,.82) -9.55%,rgba(132,131,255,.38) 50%,rgba(176,166,254,.13) 109.55%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* Remove the exported rule, and cover only subpixel rasterization at the join. */
+.ecw-web .ec-canvas :is([data-node-id="1450:73595"],[data-node-id="1465:60277"]){display:none}
+.ecw-web .ec-canvas :is([data-node-id="1450:73609"],[data-node-id="1465:60291"])::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--ecw-input-join));height:calc(var(--ecw-input-join) + 1px);background:#fff;pointer-events:none}
+.ecw-web .ec-canvas [data-node-id="1450:73609"]{--ecw-input-join:8.5px}
+.ecw-web .ec-canvas [data-node-id="1465:60291"]{--ecw-input-join:24px}
 .ecw-live-focus{display:none;position:absolute;inset:0;pointer-events:none}
 .ecw-live-focus.is-enhanced{display:block}
 .ecw-live-focus button{position:absolute;left:calc(var(--ecw-step-x) / 1920 * 100%);top:calc(9 / 680 * 100%);width:calc(var(--ecw-step-w) / 1920 * 100%);height:calc(var(--ecw-step-h) / 680 * 100%);padding:0;border:1px solid transparent;border-radius:10px;background:transparent;pointer-events:auto;cursor:pointer;transition:box-shadow .25s,border-color .25s}
 .ecw-live-focus button:hover,.ecw-live-focus button[aria-pressed="true"]{border-color:#c1a1ff66;box-shadow:0 0 26px #aa83e626}
 @media(max-width:760px){.ecw-live-focus.is-enhanced{display:none}}
-@media(min-width:600px) and (max-width:760px){.ecw-state-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.ecw-live-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.ecw-live-focus button,.ecw-unit-11 .ec-canvas [data-name^="评分卡 /"],.ecw-unit-12 .ec-canvas [data-figma-slot]{transition:none}}
+@media(max-width:760px){.ecw-band{margin-top:108px;padding-block:56px;border-radius:32px}.ecw-state-track{gap:24px}}
+@media(min-width:600px) and (max-width:760px){.ecw-live-steps,.ecw-reply-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.ecw-live-focus button,.ecw-unit-11 .ec-canvas [data-name^="评分卡 /"],.ecw-unit-12 .ec-canvas [data-figma-slot],.ecw-unit-16 .ec-canvas [data-name^="界面 /"]{transition:none}}
 @media(prefers-reduced-motion:reduce){.ecw-chart-waiting{clip-path:none;transition:none}.ecw-unit-9 .ec-canvas [data-name^="界面 /"]{transition:none}}
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){
  .ecw-story{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,.58fr);gap:40px;position:relative}

@@ -1,4 +1,4 @@
-"""Continuous-reading batches: official artboards 02–15, untouched originals kept."""
+"""Continuous-reading batches: official artboards 02–18, untouched originals kept."""
 from pathlib import Path
 from html import escape
 from hashlib import sha256
@@ -8,9 +8,9 @@ from worldbook_growth_web import Layers
 
 SOURCE = Path(__file__).resolve().parent
 # Crop empty page furniture, never the original content or card copy.
-BOUNDS = [(170, 1080), (270, 945), (205, 1083), (240, 925), (210, 820), (85,1015), (280,955), (120,1080), (340,940), (300,940), (270,955), (195,910), (110,990), (310,990)]
-HEADINGS = {1: '从发起赛事到确认赛果，三方的参与流程', 4: '丰富赛制，小白也能办赛', 5:'报名路径', 6:'报名审核、组队与排期', 8:'局间观众流失与新进观众的看播需求', 9:'以虎扑为代表的竞品玩梗热评氛围浓厚', 10:'按优先级明确视觉重心，强化评星点击感', 11:'评分卡状态枚举', 12:'直播间里的两个评分入口', 13:'在直播间，观众边看比赛边给选手打分'}
-REMOVED = {'1466:62961', '1467:67384', '1522:156781', '1466:63002','1466:63016','1456:117401','1456:117411','1426:34471','1450:68041','1467:60893','1450:71538','1450:77350'}
+BOUNDS = [(170, 1080), (270, 945), (205, 1083), (240, 925), (210, 820), (85,1015), (280,955), (120,1080), (340,940), (300,940), (270,955), (195,910), (110,990), (310,990), (110,1015), (115,1010), (250,1005)]
+HEADINGS = {1: '从发起赛事到确认赛果，三方的参与流程', 4: '丰富赛制，小白也能办赛', 5:'报名路径', 6:'报名审核、组队与排期', 8:'局间观众流失与新进观众的看播需求', 9:'以虎扑为代表的竞品玩梗热评氛围浓厚', 10:'按优先级明确视觉重心，强化评星点击感', 11:'评分卡状态枚举', 12:'直播间里的两个评分入口', 13:'在直播间，观众边看比赛边给选手打分', 14:'边看比赛，边写评论', 15:'从选手得分看到观众分歧', 16:'从一条选手评价，看到完整的讨论'}
+REMOVED = {'1466:62961', '1467:67384', '1522:156781', '1466:63002','1466:63016','1456:117401','1456:117411','1426:34471','1450:68041','1467:60893','1450:71538','1450:77350','1465:58304','1465:62522','1451:65421'}
 SUBTITLES = {8:'1426:34471',9:'1450:68041',13:'1450:77350'}
 RATING_STATES = [
     ('1450:68474',['1450:68475','1450:68549'],94,252),
@@ -31,6 +31,12 @@ LIVE_STEPS = [
     ('1450:74438','1450:73038',806,260,563),
     ('1450:76328','1450:74439',1160,260,563),
     ('1450:77349','1450:76329',1520,207,585),
+]
+REPLY_STEPS = [
+    ('1451:66355','1451:65446',147.5,219,618),
+    ('1451:69012','1451:68604',550.5,213,664),
+    ('1451:68603','1451:67445',939,289,626),
+    ('1451:67444','1451:66356',1388.5,289,626),
 ]
 
 
@@ -160,9 +166,9 @@ def mobile(slide, index):
         conclusion = '<div class="ecw-benchmark-conclusion"><h3>我的判断</h3><p>'+words(slide,'1456:117404')+'</p></div>'
         return '<div class="ecw-benchmark-cases">'+''.join(pairs)+'</div>'+conclusion
     if index == 11:
-        return '<div class="ecw-state-list">'+''.join(
+        return '<div class="ecw-state-carousel" data-ecw-marquee><div class="ecw-state-controls"><button type="button" data-ecw-marquee-pause aria-pressed="false">暂停滚动</button></div><div class="ecw-state-list" tabindex="0" aria-label="七组评分卡状态，横向滚动查看"><div class="ecw-state-track">'+''.join(
             '<section class="ecw-state"><h3>'+words(slide,label)+'</h3>'+region(slide,ids,(x,y,387,282),words(slide,label)+'，原稿深浅两种评分卡')+'</section>'
-            for label,ids,x,y in RATING_STATES)+'</div>'
+            for label,ids,x,y in RATING_STATES)+'</div></div></div>'
     if index == 12:
         return '<div class="ecw-rating-paths">'+''.join(
             '<section class="ecw-rating-path"><div class="ecw-mobile-copy"><h3>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p></div>'+region(slide,ids,bounds,words(slide,head)+'，原界面与入口局部放大')+'</section>'
@@ -171,6 +177,14 @@ def mobile(slide, index):
         return '<div class="ecw-live-steps">'+''.join(
             '<section class="ecw-live-step"><h3>'+words(slide,label)+'</h3>'+region(slide,[screen],(x,382,w,h),words(slide,label)+'原稿界面','ecw-live-step-art')+'</section>'
             for label,screen,x,w,h in LIVE_STEPS)+'</div>'
+    if index == 14:
+        copy = '<div class="ecw-mobile-copy">'+''.join('<h3>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p>' for head,desc in [('1465:58316','1465:58317'),('1465:58318','1465:58319')])+'</div>'
+        return copy+region(slide,['1465:58320','1465:59720'],(805,119,735,871),'比赛可见的半屏写评，原稿手机与改分输入放大','ecw-half-rating-art')
+    if index == 15:
+        copy = '<div class="ecw-mobile-copy">'+''.join('<h3>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p>' for head,desc in [('1465:62536','1465:62537'),('1465:62538','1465:62539'),('1465:62540','1465:62541')])+'</div>'
+        return copy+'<div class="ecw-detail-pair">'+region(slide,['1465:62542','1465:65451'],(739,126,537,787),'原稿均分与各星级分布')+region(slide,['1465:64431','1465:67340','1465:68360'],(1390,196,478,788),'原稿评论排序、低分筛选与赛事小窗')+'</div>'
+    if index == 16:
+        return '<div class="ecw-reply-steps">'+''.join('<section class="ecw-reply-step"><h3>'+words(slide,label)+'</h3>'+region(slide,[screen],(x,315,w,h),words(slide,label)+'原稿界面')+'</section>' for label,screen,x,w,h in REPLY_STEPS)+'</div>'
     card = '<div class="ecw-rating-demo" data-ecw-demo-home="rating"><img src="/demos/esports/assets/card0.png" alt="选手评分卡原稿"></div>'
     photo = '<p class="ecw-pan-hint">横向滑动查看头像细节</p><div class="ecw-pan ecw-photo-pan" tabindex="0">'+region(slide,['1456:117429'],(90,740,840,215),'选手头像透明背景与渐变底')+'</div>'
     copy = '<div class="ecw-priorities">'+''.join('<section class="ecw-mobile-copy"><h3><span class="ecw-priority ecw-priority-'+level+'">'+level+'</span>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p></section>' for level,head,desc in [('P0','1450:68140','1450:68141'),('P2','1450:68148','1450:68149'),('P1','1450:68144','1450:68145')])+'</div>'
@@ -240,10 +254,15 @@ def content(original):
                 f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure>{tools}</section>')
         if first == 3:
             units = ['<div class="ecw-story" aria-label="办赛策略与比赛头图，滚动切换"><div class="ecw-story-beats">'+''.join(units[:2])+'</div>'+story_visual(slides)+'</div>']+units[2:]
-        sections.append(f'<section class="ec-chapter" id="{anchor}" data-case-chapter aria-label="{title}">{"".join(units)}</section>')
+        section = f'<section class="ec-chapter ecw-wrap" id="{anchor}" data-case-chapter aria-label="{title}">{"".join(units)}</section>'
+        # One shared band at the actual shift from rating cards to in-room discussion.
+        # It spans the whole chapter, not each original slide.
+        if anchor == 'es-review':
+            section = '<div class="ecw-band ecw-band-discussion">'+section+'</div>'
+        sections.append(section)
     nav = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor,label,_,_ in CHAPTERS)
     return '<main class="ecw-web" id="main"><div class="ecw-atmosphere" aria-hidden="true"></div><header class="ecw-wrap ecw-mast"><div class="ecw-mast-links"><a href="/#project-douyin-esports">← 返回精选作品</a><a href="/work/douyin-esports-slides.html">查看原版案例 ↗</a></div><p>CASE STUDY / 业务洞察 · 设计专项 · 产设共创</p><h1>抖音游戏赛事能力建设</h1></header>' \
-        f'<nav class="ecw-nav" aria-label="案例章节"><div class="ecw-wrap">{nav}</div></nav><article class="ecw-wrap ec-article">{"".join(sections)}</article></main>'
+        f'<nav class="ecw-nav" aria-label="案例章节"><div class="ecw-wrap">{nav}</div></nav><article class="ec-article">{"".join(sections)}</article></main>'
 
 
 def apply_douyin_esports_web(output):
