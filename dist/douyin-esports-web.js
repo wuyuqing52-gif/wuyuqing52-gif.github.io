@@ -34,6 +34,22 @@
  compact.addEventListener('change',mobileLayout);reduced.addEventListener('change',mobileLayout);
  document.querySelector('.ec-demo-viewer').addEventListener('close',()=>requestAnimationFrame(mobileLayout));
  new ResizeObserver(storyLayout).observe(visual);mobileLayout();
+ // Inspect the original parallel flow, without hiding or replacing any screen.
+ const stepButtons=[...document.querySelectorAll('[data-ecw-step]')];
+ stepButtons[0]?.parentElement.classList.add('is-enhanced');
+ stepButtons.forEach(button=>button.addEventListener('click',()=>{
+  const selected=button.getAttribute('aria-pressed')!=='true';
+  stepButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button&&selected)));
+ }));
+ stepButtons[0]?.parentElement.addEventListener('keydown',event=>{
+  const index=stepButtons.indexOf(document.activeElement);
+  if(event.key==='Escape')stepButtons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  if(index>=0&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
+   event.preventDefault();
+   const next=event.key==='Home'?0:event.key==='End'?stepButtons.length-1:(index+(event.key==='ArrowRight'?1:-1)+stepButtons.length)%stepButtons.length;
+   stepButtons[next].focus();
+  }
+ });
  const chart=document.querySelector('.ecw-unit-8 .ec-canvas [data-node-id="1426:34472"]');
  if(chart&&!reduced.matches){
   chart.classList.add('ecw-chart-waiting');

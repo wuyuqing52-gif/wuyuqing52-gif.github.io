@@ -20,9 +20,13 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         subprocess.run([sys.executable,'-B','build.py'],cwd=root,check=True)
         page = (root/'dist/work/douyin-esports.html').read_text()
         original = (root/'dist/work/douyin-esports-slides.html').read_text()
-        assert page.count('class="ecw-unit ecw-unit-') == 11
-        assert page.count('template data-ecw-original') == 11
-        assert page.count('class="ec-figure ') == 11 and page.count('class="ec-figure"') == 13
+        assert page.count('class="ecw-unit ecw-unit-') == 14
+        assert page.count('template data-ecw-original') == 14
+        assert page.count('class="ec-figure ') == 14 and page.count('class="ec-figure"') == 10
+        assert page.count('class="ecw-state"') == 7
+        assert page.count('class="ecw-rating-path"') == 2
+        assert page.count('class="ecw-live-step"') == 5
+        assert len(re.findall(r'data-ecw-step="\d"',page)) == 5
         assert page.count('class="ecw-story"') == 1
         assert page.count('class="ecw-story-visual"') == 1
         assert page.count('class="ecw-story-rail"') == 1
@@ -36,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert 'data-ec-zoom' not in page
         assert (root/'douyin-esports-slides.json').read_bytes() == originals
         assert (root/'dist/douyin-esports-art.css').read_bytes() == art
-        for slide in json.loads(originals)[11:]:
+        for slide in json.loads(originals)[14:]:
             number = slide['name'].split(' / ')[0]
             assert figure(page,number) == figure(original,number),number
         for asset in re.findall(r'(?:src|href)="(/[^"?#]+)',page):
@@ -47,4 +51,4 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         previous = page
     subprocess.run([sys.executable,'-B','douyin_esports_web.py'],cwd=root,check=True)
     assert (root/'dist/work/douyin-esports.html').read_text() == previous
-print('PASS: full build twice, idempotent adaptation, 02–12 units, aligned device rail, orbit, original art/assets, later 13 boards and runtime preserved.')
+print('PASS: full build twice, idempotent adaptation, 02–15 units, seven paired states, two rating paths, five native flow screens, aligned device rail, orbit, original art/assets, later 10 boards and runtime preserved.')

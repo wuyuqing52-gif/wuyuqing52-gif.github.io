@@ -1,4 +1,4 @@
-"""Continuous-reading batches: official artboards 02–12, untouched originals kept."""
+"""Continuous-reading batches: official artboards 02–15, untouched originals kept."""
 from pathlib import Path
 from html import escape
 from hashlib import sha256
@@ -8,10 +8,30 @@ from worldbook_growth_web import Layers
 
 SOURCE = Path(__file__).resolve().parent
 # Crop empty page furniture, never the original content or card copy.
-BOUNDS = [(170, 1080), (270, 945), (205, 1083), (240, 925), (210, 820), (85,1015), (280,955), (120,1080), (340,940), (300,940), (270,955)]
-HEADINGS = {1: '从发起赛事到确认赛果，三方的参与流程', 4: '丰富赛制，小白也能办赛', 5:'报名路径', 6:'报名审核、组队与排期', 8:'局间观众流失与新进观众的看播需求', 9:'以虎扑为代表的竞品玩梗热评氛围浓厚', 10:'按优先级明确视觉重心，强化评星点击感'}
-REMOVED = {'1466:62961', '1467:67384', '1522:156781', '1466:63002','1466:63016','1456:117401','1456:117411','1426:34471','1450:68041'}
-SUBTITLES = {8:'1426:34471',9:'1450:68041'}
+BOUNDS = [(170, 1080), (270, 945), (205, 1083), (240, 925), (210, 820), (85,1015), (280,955), (120,1080), (340,940), (300,940), (270,955), (195,910), (110,990), (310,990)]
+HEADINGS = {1: '从发起赛事到确认赛果，三方的参与流程', 4: '丰富赛制，小白也能办赛', 5:'报名路径', 6:'报名审核、组队与排期', 8:'局间观众流失与新进观众的看播需求', 9:'以虎扑为代表的竞品玩梗热评氛围浓厚', 10:'按优先级明确视觉重心，强化评星点击感', 11:'评分卡状态枚举', 12:'直播间里的两个评分入口', 13:'在直播间，观众边看比赛边给选手打分'}
+REMOVED = {'1466:62961', '1467:67384', '1522:156781', '1466:63002','1466:63016','1456:117401','1456:117411','1426:34471','1450:68041','1467:60893','1450:71538','1450:77350'}
+SUBTITLES = {8:'1426:34471',9:'1450:68041',13:'1450:77350'}
+RATING_STATES = [
+    ('1450:68474',['1450:68475','1450:68549'],94,252),
+    ('1450:68623',['1450:68624','1450:68698'],536,252),
+    ('1450:68772',['1450:68773','1450:68847'],978,252),
+    ('1450:68921',['1450:68922','1450:69100'],1420,252),
+    ('1450:69278',['1450:69279','1450:69353'],94,609),
+    ('1450:69427',['1450:69428','1450:69606'],536,609),
+    ('1450:69784',['1450:69785','1450:69963'],978,609),
+]
+RATING_PATHS = [
+    ('1467:60907','1467:60908',['1467:60911','1467:62118'],(735,125,541,797)),
+    ('1467:60909','1467:60910',['1467:61588','1467:62795'],(1368,201,497,758)),
+]
+LIVE_STEPS = [
+    ('1450:72242','1450:71565',98,260,563),
+    ('1450:73037','1450:72243',452,260,563),
+    ('1450:74438','1450:73038',806,260,563),
+    ('1450:76328','1450:74439',1160,260,563),
+    ('1450:77349','1450:76329',1520,207,585),
+]
 
 
 def body(slide, selected=None):
@@ -27,9 +47,9 @@ def body(slide, selected=None):
             text = re.sub(r' style="[^"]*"',lambda _: ' style="'+escape(style,quote=True)+'"',text)
         return text
     def render(node):
-        name = node.attrs.get('data-name', '')
+        name = node.attrs.get('data-name') or ''
         node_id = node.attrs.get('data-node-id', '')
-        if name.startswith(('页眉 /', '页脚 /')) or node_id in REMOVED or node.text.startswith('››› 游戏赛事 /'):
+        if name.startswith(('页眉 /', '页脚 /')) or node_id in REMOVED or (node.text or '').startswith('››› 游戏赛事 /'):
             return ''
         if selected is not None and (node_id in selected or node.attrs.get('data-figma-slot') in selected):
             return opening(node) + source[node.start+len(node.opening):node.end]
@@ -140,6 +160,18 @@ def mobile(slide, index):
             pairs.append('<section class="ecw-benchmark-case"><h3>'+title+'</h3>'+region(slide,ids,(x,378,395,415),title+'两种评分页面')+'</section>')
         conclusion = '<div class="ecw-benchmark-conclusion"><h3>我的判断</h3><p>'+words(slide,'1456:117404')+'</p></div>'
         return '<div class="ecw-benchmark-cases">'+''.join(pairs)+'</div>'+conclusion
+    if index == 11:
+        return '<div class="ecw-state-list">'+''.join(
+            '<section class="ecw-state"><h3>'+words(slide,label)+'</h3>'+region(slide,ids,(x,y,387,282),words(slide,label)+'，原稿深浅两种评分卡')+'</section>'
+            for label,ids,x,y in RATING_STATES)+'</div>'
+    if index == 12:
+        return '<div class="ecw-rating-paths">'+''.join(
+            '<section class="ecw-rating-path"><div class="ecw-mobile-copy"><h3>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p></div>'+region(slide,ids,bounds,words(slide,head)+'，原界面与入口局部放大')+'</section>'
+            for head,desc,ids,bounds in RATING_PATHS)+'</div>'
+    if index == 13:
+        return '<div class="ecw-live-steps">'+''.join(
+            '<section class="ecw-live-step"><h3>'+words(slide,label)+'</h3>'+region(slide,[screen],(x,382,w,h),words(slide,label)+'原稿界面','ecw-live-step-art')+'</section>'
+            for label,screen,x,w,h in LIVE_STEPS)+'</div>'
     card = '<div class="ecw-rating-demo" data-ecw-demo-home="rating"><img src="/demos/esports/assets/card0.png" alt="选手评分卡原稿"></div>'
     photo = '<p class="ecw-pan-hint">横向滑动查看头像细节</p><div class="ecw-pan ecw-photo-pan" tabindex="0">'+region(slide,['1456:117429'],(90,740,840,215),'选手头像透明背景与渐变底')+'</div>'
     copy = '<div class="ecw-priorities">'+''.join('<section class="ecw-mobile-copy"><h3><span class="ecw-priority ecw-priority-'+level+'">'+level+'</span>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p></section>' for level,head,desc in [('P0','1450:68140','1450:68141'),('P2','1450:68148','1450:68149'),('P1','1450:68144','1450:68145')])+'</div>'
@@ -198,6 +230,11 @@ def content(original):
                 tools = '<div class="ec-page-tools ecw-demo-tools" data-ec-page="es-page-12"><div><button type="button" data-ec-replay>重播动效</button><button type="button" data-ec-demo="rating">评星写评</button></div></div>'
             if index == 1:
                 hotspots = '<div class="ecw-flow-focus" aria-label="查看各阶段">'+''.join(f'<button type="button" style="--ecw-column:{i}" aria-label="{t}" data-ecw-flow="{i}"></button>' for i,t in enumerate(['发起赛事','报名参赛','安排赛程','直播对局','公布赛果']))+'</div>'
+            if index == 13:
+                # All five native screens stay visible. Focus never changes their content.
+                hotspots = '<div class="ecw-live-focus" aria-label="对照评分流程">'+''.join(
+                    f'<button type="button" style="--ecw-step-x:{x};--ecw-step-w:{w};--ecw-step-h:{h+72}" aria-label="查看{words(slide,label)}步骤" aria-pressed="false" data-ecw-step="{i}"></button>'
+                    for i,(label,screen,x,w,h) in enumerate(LIVE_STEPS))+'</div>'
             units.append(f'<section class="ecw-unit ecw-unit-{index}" aria-label="{escape(slide["name"].split(" / ")[-1])}">{desktop_copy}{heading}'
                 f'<figure class="ec-figure ecw-figure" id="es-page-{number}"{focus} data-ecw-start="{start}" style="--ecw-start:{start};--ecw-ratio:1920/{end-start}" aria-label="{escape(slide["name"])}" data-figma-id="{slide["id"]}">'
                 f'<div class="ec-canvas">{adapted}</div>{hotspots}<div class="ecw-mobile">{mobile(slide,index)}</div>'
