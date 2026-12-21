@@ -12,7 +12,7 @@ async function load(options={}){
 try{
  const p=await load(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});
- assert.equal(await p.locator('.ecw-unit').count(),17);assert.equal(await p.locator('.ecw-nav a').count(),6);
+ assert.equal(await p.locator('.ecw-unit').count(),21);assert.equal(await p.locator('.ecw-nav a').count(),6);
  assert.equal(await p.locator('.ecw-state-track > .ecw-state:not([data-ecw-clone])').count(),7);
  assert.equal(await p.locator('[data-ecw-clone][aria-hidden="true"]').count(),7);
  assert.equal(await p.locator('[data-ec-zoom]').count(),0);
@@ -50,7 +50,7 @@ try{
   }
  }
  await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>scrollTo(0,document.querySelector('.ecw-band-discussion').getBoundingClientRect().top+scrollY-180));await p.screenshot({path:out+'/1440-discussion-band.png'});
- assert.ok(await p.locator('.ecw-band-discussion').evaluate(e=>{const s=getComputedStyle(e);return s.borderTopLeftRadius==='56px'&&s.backgroundColor==='rgb(17, 16, 28)';}));
+ assert.ok(await p.locator('.ecw-band-discussion').evaluate(e=>{const s=getComputedStyle(e);return s.borderTopLeftRadius==='56px'&&s.backgroundColor==='rgb(41, 35, 62)';}));
  for(const [num,ids] of [['15',['1450:73579','1450:73609']],['16',['1465:60261','1465:60291']]]){
   const root='#es-page-'+num+' > .ec-canvas ';await p.locator('#es-page-'+num).scrollIntoViewIfNeeded();
   console.log('join',num,await p.locator(root+'[data-node-id="'+ids[0]+'"],'+root+'[data-node-id="'+ids[1]+'"]').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.nodeId,top:r.top,bottom:r.bottom};})));
