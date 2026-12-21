@@ -1,0 +1,43 @@
+"""Check reproducible builds and preserve the source artboards and live demos."""
+from pathlib import Path
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+source = Path(__file__).resolve().parents[1]
+main = lambda page: re.search(r'<main\b.*?</main>',page,re.S)[0]
+figure = lambda page,number: re.search(r'<figure\b[^>]*id="es-page-'+number+r'".*?</figure>',page,re.S)[0]
+with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
+    root = Path(temporary)/'site'
+    shutil.copytree(source,root,ignore=shutil.ignore_patterns('.git','__pycache__','outputs'))
+    previous = None
+    originals = (root/'douyin-esports-slides.json').read_bytes()
+    art = (root/'dist/douyin-esports-art.css').read_bytes()
+    for _ in range(2):
+        subprocess.run([sys.executable,'-B','build.py'],cwd=root,check=True)
+        page = (root/'dist/work/douyin-esports.html').read_text()
+        original = (root/'dist/work/douyin-esports-slides.html').read_text()
+        assert page.count('class="ecw-unit ecw-unit-') == 5
+        assert page.count('template data-ecw-original') == 5
+        assert page.count('class="ec-figure ') == 5 and page.count('class="ec-figure"') == 19
+        assert page.count('data-redbook-runtime') and original.count('data-redbook-runtime')
+        assert 'class="ecw-web"' not in original
+        assert '<meta name="robots" content="noindex">' in original
+        assert page.count('/douyin-esports-web.js?') == 1
+        assert (root/'douyin-esports-slides.json').read_bytes() == originals
+        assert (root/'dist/douyin-esports-art.css').read_bytes() == art
+        for slide in json.loads(originals)[5:]:
+            number = slide['name'].split(' / ')[0]
+            assert figure(page,number) == figure(original,number),number
+        for asset in re.findall(r'(?:src|href)="(/[^"?#]+)',page):
+            if asset != '/':
+                assert (root/'dist'/asset.lstrip('/')).exists(),asset
+        if previous:
+            assert page == previous,'Repeated build changed adaptation'
+        previous = page
+    subprocess.run([sys.executable,'-B','douyin_esports_web.py'],cwd=root,check=True)
+    assert (root/'dist/work/douyin-esports.html').read_text() == previous
+print('PASS: full build twice, idempotent adaptation, original art/assets, later 19 boards, runtime preserved.')
