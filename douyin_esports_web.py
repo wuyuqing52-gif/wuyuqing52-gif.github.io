@@ -239,9 +239,11 @@ def story_copy(slide,index):
 
 
 def story_visual(slides):
+    from douyin_esports_ai import stage
     device = region(slides[3],['1449:72883'],(798,250,1055,665),'固定直播伴侣笔记本')
     callout = region(slides[4],['1467:70324'],(1215,606,550,198),'比赛头图局部放大')
-    return '<div class="ecw-story-rail"><div class="ecw-story-visual">'+device+'<div class="ecw-story-focus" aria-hidden="true"></div><div class="ecw-story-callout">'+callout+'</div></div></div>'
+    visual = '<div class="ecw-story-visual">'+device+'<div class="ecw-story-focus" aria-hidden="true"></div><div class="ecw-story-callout">'+callout+'<button type="button" class="ecw-ai-native-open" data-ai-native-open aria-label="获取 AI 头图" aria-expanded="false"></button></div></div>'
+    return '<div class="ecw-story-rail">'+stage(visual)+'</div>'
 
 
 def flow_ids(slide):
@@ -296,7 +298,8 @@ def content(original):
                 f'<div class="ec-canvas">{adapted}</div>{hotspots}<div class="ecw-mobile">{mobile(slide,index)}</div>'
                 f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure>{tools}</section>')
         if first == 3:
-            units = ['<div class="ecw-story" aria-label="办赛策略与比赛头图，滚动切换"><div class="ecw-story-beats">'+''.join(units[:2])+'</div>'+story_visual(slides)+'</div>']+units[2:]
+            beat = '<div class="ecw-story-ai-beat">'+units[1]+'<div class="ecw-ai-scroll-space" aria-hidden="true"></div></div>'
+            units = ['<div class="ecw-story" aria-label="办赛策略与比赛头图，滚动切换"><div class="ecw-story-beats">'+units[0]+beat+'</div>'+story_visual(slides)+'</div>']+units[2:]
         section = f'<section class="ec-chapter ecw-wrap" id="{anchor}" data-case-chapter aria-label="{title}">{"".join(units)}</section>'
         # One shared band at the actual shift from rating cards to in-room discussion.
         # It spans the whole chapter, not each original slide.
@@ -322,7 +325,7 @@ def apply_douyin_esports_web(output):
     result = re.sub(r'<main\b.*?</main>',lambda _:content(page),page,count=1,flags=re.S)
     result = result.replace('esports-case','esports-case esports-web-case',1)
     assets = ''
-    for name in ['douyin-esports-web.css','douyin-esports-web.js','douyin-esports-orbit.js']:
+    for name in ['douyin-esports-web.css','douyin-esports-web.js','douyin-esports-orbit.js','douyin-esports-ai.css','esports-title-particles.js','douyin-esports-ai.js']:
         data = (SOURCE/name).read_bytes()
         (output/name).write_bytes(data)
         url = '/'+name+'?v='+sha256(data).hexdigest()[:12]

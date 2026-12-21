@@ -1,0 +1,133 @@
+/* Local Figma prototype: scroll focus, fast input, title particles, three choices. */
+(()=>{
+ 'use strict';
+ const root=document.querySelector('[data-ecw-ai]');if(!root)return;
+ const story=root.closest('.ecw-story'),beat=story.querySelector('.ecw-story-ai-beat'),copy=beat.querySelector('.ecw-unit-4'),surface=root.querySelector('.ecw-ai-surface'),panel=root.querySelector('.ecw-ai-panel');
+ const native=root.querySelector('[data-ai-native-open]'),callout=root.querySelector('.ecw-story-callout'),nav=document.querySelector('.ecw-nav');
+ const prompt=root.querySelector('[data-ai-prompt]'),counter=root.querySelector('[data-ai-count]'),heading=root.querySelector('[data-ai-heading]'),status=root.querySelector('[data-ai-status]'),submit=root.querySelector('[data-ai-submit]'),back=root.querySelector('[data-ai-back]');
+ const styles=[...root.querySelectorAll('[data-ai-style]')],choices=[...root.querySelectorAll('[data-ai-choice]')],preview=root.querySelector('[data-ai-preview]'),cursor=root.querySelector('.ecw-ai-cursor');
+ const compact=matchMedia('(max-width:760px)'),reduced=matchMedia('(prefers-reduced-motion:reduce)'),example=root.dataset.aiPromptExample;
+ const forms={form:root.querySelector('[data-ai-form]'),generating:root.querySelector('[data-ai-generating]'),results:root.querySelector('[data-ai-results]')};
+ let state='form',selection=0,style=0,quota=5,opened=false,focused=false,started=false,auto=false,manual=false,override=false,applied=false;
+ let clock=0,last=null,frame=0,tasks=[],active=false,genStart=0,decoded=false,assetError=false,scene=null,uploadURL=null,layoutPending=false;
+ root.classList.add('is-enhanced');story.classList.add('is-ai-enhanced');root.dataset.aiAuto='waiting';
+ function message(text,error=false){status.textContent=text;status.classList.toggle('is-error',error);}
+ function setState(next){
+  state=next;panel.dataset.aiState=next;root.dataset.aiState=next;
+  Object.entries(forms).forEach(([key,el])=>{el.hidden=key!==next;});
+  heading.textContent={form:'为你的比赛绘制专属头图',generating:'正在绘制 3 张头图',results:'选一张作为比赛头图'}[next];
+  back.textContent={form:'取消',generating:'取消生成',results:'重新生成'}[next];submit.textContent=next==='form'?'生成 3 张':'使用头图';submit.disabled=next==='generating'||(next==='form'&&quota<=0);
+  root.querySelector('[data-ai-quota]').textContent=`今日还可生成 ${quota} 次`;
+ }
+ function count(){counter.textContent=`${Array.from(prompt.value).length}/200`;}
+ function setStyle(index){style=index;styles.forEach((button,i)=>button.setAttribute('aria-checked',String(i===index)));root.dataset.aiStyle=String(index);}
+ function setChoice(index){
+  selection=index;choices.forEach((button,i)=>button.setAttribute('aria-checked',String(i===index)));
+  const art=choices[index].querySelector('.ecw-ai-art').cloneNode(true);preview.querySelector('.ecw-ai-art').replaceWith(art);root.dataset.aiSelection=String(index);
+ }
+ function focus(on){focused=on;story.classList.toggle('is-ai-focused',on);}
+ function later(delay,fn){tasks.push({due:clock+delay,fn});tasks.sort((a,b)=>a.due-b.due);wake();}
+ function takeover(){manual=true;auto=false;override=true;tasks=[];cursor.style.opacity='0';root.dataset.aiAuto='manual';root.querySelectorAll('.is-demo-hover').forEach(e=>e.classList.remove('is-demo-hover'));}
+ function moveTo(el){
+  if(!el)return;const r=el.getBoundingClientRect(),box=surface.getBoundingClientRect();cursor.style.opacity='1';cursor.style.transform=`translate(${r.left-box.left+r.width*.55}px,${r.top-box.top+r.height*.5}px)`;
+  el.classList.add('is-demo-hover');
+ }
+ function clickDemo(el,after){moveTo(el);later(250,()=>{cursor.classList.add('is-tapping');el.click();el.classList.remove('is-demo-hover');later(110,()=>cursor.classList.remove('is-tapping'));if(after)later(240,after);});}
+ function open(){
+  opened=true;focus(true);panel.hidden=false;story.classList.add('is-ai-open');native?.setAttribute('aria-expanded','true');setState(state);scheduleLayout();wake();
+  if(manual)prompt.focus({preventScroll:true});
+ }
+ function close(){
+  opened=false;panel.hidden=true;story.classList.remove('is-ai-open');native?.setAttribute('aria-expanded','false');cursor.style.opacity='0';
+  focus(false);tasks=[];if(state==='generating')setState('form');scheduleLayout();
+  if(manual)root.querySelector('[data-ai-experience]').focus({preventScroll:true});
+ }
+ function fastInput(done){
+  prompt.value='';count();const letters=Array.from(example);
+  if(reduced.matches){prompt.value=example;count();done?.();return;}
+  const steps=Math.ceil(letters.length/2);for(let i=0;i<steps;i++)later(24*(i+1),()=>{prompt.value=letters.slice(0,2*(i+1)).join('');count();});
+  if(done)later(24*steps+160,done);
+ }
+ function generate(){
+  if(!prompt.value.trim()){message('请先描述你想要的画面',true);return;}
+  if(quota<=0){message('演示额度已用完，可点击「重播完整演示」重置。',true);return;}
+  message('');genStart=clock;setState('generating');scene?.draw(0);wake();
+ }
+ function finish(){
+  quota=Math.max(0,quota-1);setChoice(0);setState('results');message('头图已生成，可选择后应用到比赛预览。');
+  if(auto){later(750,()=>clickDemo(choices[1],()=>later(850,()=>clickDemo(submit))));}
+ }
+ function apply(){
+  const name=choices[selection].getAttribute('aria-label'),source=choices[selection].querySelector('.ecw-ai-art');
+  const targets=new Set(story.querySelectorAll('[data-node-id="1449:73177"],[data-node-id="1467:67683"],[data-node-id="1467:70605"]'));
+  story.querySelectorAll('[data-name="image 1636403422"]').forEach(image=>{const mask=image.closest('[data-name="Mask group"]');if(mask)targets.add(mask);});
+  targets.forEach(target=>{
+   target.querySelector(':scope > .ecw-ai-cover-layer')?.remove();
+   // Native Figma mask groups can be display:contents or include oversized
+   // source bitmaps. Their bounding box is NOT the visible head-image box.
+   const masked=[...target.children].find(e=>getComputedStyle(e).maskImage!=='none');if(!masked)return;
+   const paint=getComputedStyle(masked),size=paint.maskSize.split(' '),layer=document.createElement('div');layer.className='ecw-ai-cover-layer';
+   layer.style.width=size[0];layer.style.height=size[1];layer.style.maskImage=paint.maskImage;layer.style.maskSize='100% 100%';layer.style.maskRepeat='no-repeat';
+   if(getComputedStyle(target).display==='contents'){
+    layer.style.left=paint.left;layer.style.top=paint.top;
+   }
+   layer.append(source.cloneNode(true));target.append(layer);target.dataset.aiApplied=String(selection);
+  });
+  applied=true;root.dataset.aiApplied=String(selection);root.dataset.aiAppliedTargets=String(targets.size);root.dataset.aiAuto=manual?'manual':'complete';
+  close();root.querySelector('[data-ai-applied-status]').textContent=`已使用 ${name} · 预览头图已更新`;
+ }
+ function startAuto(){
+  started=true;auto=true;manual=false;override=false;root.dataset.aiAuto='running';focus(true);setState('form');
+  later(680,()=>clickDemo(native,()=>fastInput(()=>clickDemo(styles[1],()=>clickDemo(styles[0],()=>clickDemo(submit))))));
+ }
+ function reset(){
+  tasks=[];auto=false;manual=false;applied=false;override=false;started=false;quota=5;prompt.value='';count();setStyle(0);setChoice(0);setState('form');message('');
+  story.querySelectorAll('.ecw-ai-cover-layer').forEach(e=>e.remove());story.querySelectorAll('[data-ai-applied]').forEach(e=>delete e.dataset.aiApplied);
+  delete root.dataset.aiApplied;root.querySelector('[data-ai-applied-status]').textContent='';
+  if(compact.matches||reduced.matches){manual=true;override=true;open();root.dataset.aiAuto='manual';}else{close();startAuto();}
+  updateLayout();
+ }
+ function tick(now){
+  frame=0;if(!active){last=null;return;}
+  if(last!==null)clock+=Math.min(60,now-last);last=now;root.dataset.aiTime=String(Math.round(clock));
+  while(tasks.length&&tasks[0].due<=clock){tasks.shift().fn();}
+  if(state==='generating'&&opened){
+   const elapsed=clock-genStart,duration=reduced.matches?180:5000,percent=Math.min(decoded?100:94,Math.floor(elapsed/duration*100));
+   scene?.draw(reduced.matches?0:elapsed);root.querySelector('[data-ai-progress-text]').textContent=percent+'%';
+   root.querySelector('.ecw-ai-progress').setAttribute('aria-valuenow',String(percent));root.querySelector('[data-ai-progress]').style.transform=`translateX(${reduced.matches?0:(elapsed%1800)/1800*280-100}%)`;
+   root.querySelector('[data-ai-phase]').textContent=percent<25?'比赛信息已提交，正在生成头图…':percent<65?'正在绘制比赛主题与画面…':percent<90?'正在渲染金属字体与舞台光…':'正在完成 3 张头图…';
+   if(assetError){setState('form');message('头图素材加载失败，请重新打开预览后再试。',true);tasks=[];auto=false;}
+   else if(elapsed>=duration&&decoded)finish();
+  }
+  if(active&&(tasks.length||(state==='generating'&&opened)))frame=requestAnimationFrame(tick);else last=null;
+ }
+ function wake(){if(active&&!frame&&(tasks.length||(state==='generating'&&opened))){last=null;frame=requestAnimationFrame(tick);}}
+ function updateLayout(){
+  layoutPending=false;const bar=(parseFloat(getComputedStyle(nav).top)||0)+nav.offsetHeight,unitHeight=copy.getBoundingClientRect().height;
+  const pin=Math.max(bar,bar+(innerHeight-bar-unitHeight)/2);copy.style.setProperty('--ecw-ai-copy-top',pin+'px');
+  const over=pin-beat.getBoundingClientRect().top,box=root.getBoundingClientRect(),desktop=!compact.matches&&!reduced.matches;
+  const visible=box.bottom>bar&&box.top<innerHeight&&!document.hidden;const sceneVisible=visible&&(!desktop||override||over>=-80);
+  root.classList.toggle('is-scene-visible',sceneVisible);active=sceneVisible&&(focused||opened||tasks.length>0);
+  if(desktop&&!override&&!applied){focus(over>=32);active=sceneVisible&&(focused||opened||tasks.length>0);}
+  if(desktop&&visible&&over>=48&&!started&&!manual&&box.width>=460&&innerHeight>=760){startAuto();active=true;}
+  if(native&&callout){const target=callout.querySelector('[data-node-id="1467:70758"]'),r=target?.getBoundingClientRect(),c=callout.getBoundingClientRect();if(r&&c.width){native.style.cssText=`left:${(r.left-c.left)/c.width*100}%;top:${(r.top-c.top)/c.height*100}%;width:${r.width/c.width*100}%;height:${r.height/c.height*100}%`;}}
+  root.querySelector('[data-ai-replay]').textContent=compact.matches||reduced.matches?'重新体验':'重播完整演示';
+  if(!active){cancelAnimationFrame(frame);frame=0;last=null;}else wake();
+ }
+ function scheduleLayout(){if(!layoutPending){layoutPending=true;requestAnimationFrame(updateLayout);}}
+ root.addEventListener('pointerdown',event=>{if(event.isTrusted&&event.target.closest('button,input,textarea,label'))takeover();},{capture:true,passive:true});
+ root.addEventListener('keydown',event=>{if(event.isTrusted)takeover();if(event.key==='Escape'&&opened){event.preventDefault();close();}},{capture:true});
+ native?.addEventListener('click',()=>open());root.querySelector('[data-ai-experience]').addEventListener('click',()=>{takeover();override=true;open();updateLayout();});root.querySelector('[data-ai-replay]').addEventListener('click',reset);
+ root.querySelector('[data-ai-close]').addEventListener('click',()=>{takeover();close();});prompt.addEventListener('input',count);
+ root.querySelector('[data-ai-example]').addEventListener('click',()=>{takeover();fastInput();updateLayout();});
+ styles.forEach((button,i)=>button.addEventListener('click',()=>setStyle(i)));choices.forEach((button,i)=>button.addEventListener('click',()=>setChoice(i)));
+ [styles,choices].forEach(buttons=>buttons[0].parentElement.addEventListener('keydown',event=>{const i=buttons.indexOf(document.activeElement);if(i>=0&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const n=event.key==='Home'?0:event.key==='End'?buttons.length-1:(i+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;buttons[n].focus({preventScroll:true});buttons[n].click();}}));
+ root.querySelector('[data-ai-form]').addEventListener('submit',event=>{event.preventDefault();generate();});submit.addEventListener('click',()=>{if(state==='form')generate();else if(state==='results')apply();});
+ back.addEventListener('click',()=>{if(state==='results'){setState('form');message('');}else if(state==='generating'){tasks=[];auto=false;setState('form');message('已取消生成，描述与风格已保留。');}else close();});
+ root.querySelector('[data-ai-reference]').addEventListener('change',event=>{const file=event.target.files[0];if(!file)return;takeover();if(file.size>10*1024*1024||!(/image\/(jpeg|png|webp)/.test(file.type)||/\.(jpe?g|png|webp)$/i.test(file.name))){message('请选择不超过 10MB 的 JPG / PNG / WEBP 静态图。',true);event.target.value='';return;}if(uploadURL)URL.revokeObjectURL(uploadURL);uploadURL=URL.createObjectURL(file);const img=root.querySelector('[data-ai-reference-preview]');img.src=uploadURL;img.hidden=false;root.querySelector('[data-ai-reference-label]').textContent=file.name+' · 仅本地预览';message('');});
+ Promise.all(choices.map(button=>button.querySelector('img').decode())).then(()=>{decoded=true;wake();}).catch(()=>{assetError=true;wake();});
+ document.fonts.ready.then(()=>{if(window.EsportsTitleParticles){scene=EsportsTitleParticles.create(root.querySelector('[data-ai-particles]'));scene.setTitle('大仙杯赏金挑战赛');scene.draw(0);}});
+ addEventListener('scroll',scheduleLayout,{passive:true});addEventListener('resize',scheduleLayout);document.addEventListener('visibilitychange',scheduleLayout);compact.addEventListener('change',()=>{if(compact.matches){takeover();}scheduleLayout();});reduced.addEventListener('change',()=>{if(reduced.matches){takeover();}scheduleLayout();});
+ new ResizeObserver(scheduleLayout).observe(surface);new IntersectionObserver(scheduleLayout,{threshold:[0,.05]}).observe(root);
+ setStyle(0);setChoice(0);setState('form');updateLayout();
+})();

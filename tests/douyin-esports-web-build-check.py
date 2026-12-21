@@ -43,6 +43,13 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert '<h1>抖音游戏赛事能力建设</h1>' in page
         assert '<h3>我的判断</h3>' in page
         assert page.count('/douyin-esports-orbit.js?') == 1
+        assert page.count('data-ecw-ai data-ai-prompt-example=') == 1
+        assert page.count('class="ecw-ai-panel"') == 1
+        assert page.count('data-ai-choice="') == 3
+        assert page.count('/douyin-esports-ai.css?') == 1
+        assert page.count('/douyin-esports-ai.js?') == 1
+        assert page.count('/esports-title-particles.js?') == 1
+        assert '本地交互演示 · 不调用真实 AI 服务' in page
         assert page.count('data-redbook-runtime') and original.count('data-redbook-runtime')
         assert 'class="ecw-web"' not in original
         assert '<meta name="robots" content="noindex">' in original

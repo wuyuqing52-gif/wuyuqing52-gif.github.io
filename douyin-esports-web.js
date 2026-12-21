@@ -8,11 +8,15 @@
  let pending=false,current=0,lockedUntil=0,release;
  story.classList.add('is-enhanced');story.dataset.active='0';
  function storyLayout(){
-  if(compact.matches||reduced.matches)return;
+  if(compact.matches||reduced.matches){
+   (story.querySelector('.ecw-ai-stage')||visual).style.top='';
+   story.style.removeProperty('--ecw-entry-offset');return;
+  }
   const bar=(parseFloat(getComputedStyle(nav).top)||0)+nav.offsetHeight;
   const height=visual.getBoundingClientRect().height;
   story.style.setProperty('--ecw-entry-offset',Math.max(0,(beats[0].getBoundingClientRect().height-height)/2)+'px');
-  visual.style.top=Math.max(bar+20,bar+(innerHeight-bar-height)/2)+'px';
+  (story.querySelector('.ecw-ai-stage')||visual).style.top=Math.max(bar+20,bar+(innerHeight-bar-height)/2)+'px';
+  const second=beats[1];second.style.setProperty('--ecw-ai-copy-top',Math.max(bar,bar+(innerHeight-bar-second.getBoundingClientRect().height)/2)+'px');
  }
  function storyUpdate(){
   if(compact.matches||reduced.matches||performance.now()<lockedUntil)return;
