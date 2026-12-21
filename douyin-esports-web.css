@@ -81,3 +81,29 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-unit-0 .ecw-figure>.ec-canvas{mask-image:linear-gradient(to bottom,transparent 170px,black 265px,black 905px,transparent 1080px),linear-gradient(to right,transparent,black 90px,black 1830px,transparent 1920px);mask-composite:intersect}
 .ecw-orbit-canvas{pointer-events:none;max-width:none;display:block}
 .ecw-orbit-canvas[hidden]{display:none}
+.ecw-story-native-copy,.ecw-story-visual{display:none}
+.ecw-demo-tools{justify-content:flex-end;padding:16px 0 0}
+.ecw-mobile-registration{display:grid;gap:40px}
+.ecw-mobile-configs{display:grid;gap:54px}
+.ecw-mobile-config{min-width:0}
+.ecw-mobile-config h3{font:700 23px/1.5 'Douyin Sans',sans-serif;margin:0 0 16px;color:#f4f1fc}
+.ecw-mobile-config>p{font:16px/1.8 'PingFang SC',sans-serif;color:#c8c0d5;margin:0 0 26px}
+.ecw-mobile-config .ecw-pan>.ecw-region,.ecw-mobile-demo{min-width:640px}
+.ecw-mobile-demo{width:100%;container-type:inline-size}
+.ecw-mobile-demo>img{width:100%;display:block}
+.ecw-unit-7 .ec-canvas [data-name="赛中 / 手持直播间与悬浮评分卡"]{mask-image:linear-gradient(to bottom,black 0px,black 965px,transparent 1080px)}
+.ecw-audience-art{mask-image:linear-gradient(to bottom,black 87%,transparent)}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+ .ecw-story{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,.58fr);gap:40px;position:relative}
+ .ecw-story-beats{display:grid;gap:60px;min-width:0;padding-left:clamp(24px,4.6vw,80px)}
+ .ecw-story .ecw-unit{margin:0;min-height:max(600px,calc(100vh - var(--nav-height) - 85px));display:flex;align-items:center}
+ .ecw-story .ecw-heading,.ecw-story .ecw-figure{display:none}
+ .ecw-story-native-copy{display:block;width:100%;max-width:600px}
+ .ecw-story-title{font:700 clamp(28px,2.62vw,46px)/1.5 'Douyin Sans',sans-serif;color:#f4f1fc;margin:0 0 36px}
+ .ecw-story-visual{display:block;position:sticky;align-self:start;top:calc(var(--nav-height) + 100px);min-width:0}
+ .ecw-story-callout{position:absolute;right:1%;bottom:6%;width:63%;transition:opacity .55s ease,transform .55s ease}
+ .ecw-story-focus{position:absolute;left:28%;top:17%;width:18%;height:21%;border:2px solid #c5abff;border-radius:5px;box-shadow:0 0 16px #9c75e837;opacity:0;transition:opacity .45s}
+ .ecw-story.is-enhanced[data-active="0"] .ecw-story-callout{opacity:0;transform:translateY(12px);pointer-events:none}
+ .ecw-story[data-active="1"] .ecw-story-callout{opacity:1;transform:none}
+ .ecw-story[data-active="1"] .ecw-story-focus{opacity:1}
+}

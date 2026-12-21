@@ -1,6 +1,6 @@
 # 抖音游戏赛事能力建设
 
-当前实验分支 `codex/redbook-esports-web` 正在按 PPT 网页适配规范逐段改为连续阅读，第一批覆盖 02–06 页。完整原版保留，后续 19 页及五个交互组件保持原稿；详见 [连续网页适配](douyin-esports-web-notes.md)。以下为原稿迁移及历史更新记录。
+当前实验分支 `codex/redbook-esports-web` 正在按 PPT 网页适配规范逐段改为连续阅读，已覆盖 02–09 页。完整原版保留，后续 16 页及五个交互组件保留原稿；详见 [连续网页适配](douyin-esports-web-notes.md)。以下为原稿迁移及历史更新记录。
 
 正式项目页：`/work/douyin-esports.html`。首页入口和后台项目标识为 `douyin-esports`。
 

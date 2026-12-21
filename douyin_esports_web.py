@@ -1,4 +1,4 @@
-"""First continuous-reading batch: official artboards 02–06, untouched originals kept."""
+"""Continuous-reading batches: official artboards 02–09, untouched originals kept."""
 from pathlib import Path
 from html import escape
 from hashlib import sha256
@@ -8,9 +8,9 @@ from worldbook_growth_web import Layers
 
 SOURCE = Path(__file__).resolve().parent
 # Crop empty page furniture, never the original content or card copy.
-BOUNDS = [(170, 1080), (270, 945), (205, 1083), (240, 925), (210, 820)]
-HEADINGS = {1: '从发起赛事到确认赛果，三方的参与流程', 4: '丰富赛制，小白也能办赛'}
-REMOVED = {'1466:62961', '1467:67384', '1522:156781'}
+BOUNDS = [(170, 1080), (270, 945), (205, 1083), (240, 925), (210, 820), (75,1015), (280,955), (120,1080)]
+HEADINGS = {1: '从发起赛事到确认赛果，三方的参与流程', 4: '丰富赛制，小白也能办赛', 5:'报名路径', 6:'报名审核、组队与排期'}
+REMOVED = {'1466:62961', '1467:67384', '1522:156781', '1466:63002'}
 
 
 def body(slide, selected=None):
@@ -25,6 +25,9 @@ def body(slide, selected=None):
         if selected is not None and not node.children:
             return ''
         if not node.children:
+            if node.attrs.get('data-esports'):
+                kind = node.attrs['data-esports']
+                return node.opening + f'<noscript><img src="/demos/esports/assets/{kind}0.png" alt="{escape(kind)}演示初始界面" style="width:100%;height:auto"></noscript></div>'
             return source[node.start:node.end]
         pieces = []
         position = node.start + len(node.opening)
@@ -99,8 +102,34 @@ def mobile(slide, index):
     if index == 3:
         copy = '<div class="ecw-mobile-copy"><span class="ecw-pill">01 比赛前</span><h2>平台搭好办赛工具<br><span>主播自定义怎么玩</span></h2><p>'+words(slide,'1441:41435')+'</p></div>'
         return copy + region(slide, ['1449:72883'], (798,250,1055,665), '原稿直播伴侣办赛工具')
-    copy = '<div class="ecw-mobile-copy"><h3>'+words(slide,'1467:67398')+'</h3><p>'+words(slide,'1467:67399')+'</p><h3>'+words(slide,'1467:67400')+'</h3><p>'+words(slide,'1467:67401')+'</p></div>'
-    return copy + region(slide, ['1467:67402','1467:70324'], (795,220,980,590), '赛制预览与比赛头图原位放大')
+    if index == 4:
+        copy = '<div class="ecw-mobile-copy"><h3>'+words(slide,'1467:67398')+'</h3><p>'+words(slide,'1467:67399')+'</p><h3>'+words(slide,'1467:67400')+'</h3><p>'+words(slide,'1467:67401')+'</p></div>'
+        return copy + region(slide, ['1467:67402','1467:70324'], (795,220,980,590), '赛制预览与比赛头图原位放大')
+    if index == 5:
+        first = region(slide,['1449:78793','1449:79587','1449:79588','1449:79590'],(120,230,570,680),'从直播间点击赛事入口')
+        detail = region(slide,['1449:79206'],(670,85,325,930),'完整赛事详情与报名入口')
+        copy = '<div class="ecw-mobile-copy">'+''.join('<h3>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p>' for head,desc in [('1449:79591','1449:79592'),('1449:79593','1449:79594'),('1449:79595','1449:79596')])+'</div>'
+        return '<div class="ecw-mobile-registration">'+first+detail+copy+'</div>'
+    if index == 6:
+        cards = []
+        for head,desc,kind in [('1450:63958','1450:63959','audit'),('1450:63961','1450:63962','teams'),('1450:63964','1450:63965','schedule')]:
+            art = region(slide,['1450:63966'],(96,487,547,460),'原稿报名审核界面') if kind == 'audit' else f'<div class="ecw-mobile-demo" data-ecw-demo-home="{kind}"><img src="/demos/esports/assets/{kind}0.png" alt="{words(slide,head)}初始界面"></div>'
+            cards.append('<section class="ecw-mobile-config"><h3>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p><div class="ecw-pan" tabindex="0" aria-label="'+words(slide,head)+'，可横向查看">'+art+'</div></section>')
+        return '<div class="ecw-mobile-configs">'+''.join(cards)+'</div>'
+    copy = '<div class="ecw-mobile-copy"><span class="ecw-pill">02 比赛中</span><h2>如何让整场比赛<br><span>高潮迭起</span></h2><p>'+words(slide,'1449:79632')+'</p></div>'
+    return copy + region(slide,['1516:59697'],(850,115,1070,965),'原稿手持直播间与悬浮评分卡','ecw-audience-art')
+
+
+def story_copy(slide,index):
+    if index == 3:
+        return region(slide,['1456:117392','1441:41435'],(90,280,660,490),'平台搭好办赛工具，主播自定义怎么玩')
+    return '<h2 class="ecw-story-title">丰富赛制，<br>小白也能办赛</h2>'+region(slide,['1467:67398','1467:67399','1467:67400','1467:67401'],(90,350,630,435),'专业赛制模式与AI头图')
+
+
+def story_visual(slides):
+    device = region(slides[3],['1449:72883'],(798,250,1055,665),'固定直播伴侣笔记本')
+    callout = region(slides[4],['1467:70324'],(1215,606,550,198),'比赛头图局部放大')
+    return '<div class="ecw-story-visual">'+device+'<div class="ecw-story-focus" aria-hidden="true"></div><div class="ecw-story-callout">'+callout+'</div></div>'
 
 
 def flow_ids(slide):
@@ -133,12 +162,16 @@ def content(original):
             focus = ' tabindex="0"' if index == 0 else ''
             heading = f'<header class="ecw-heading"><h2>{HEADINGS[index]}</h2></header>' if index in HEADINGS else ''
             hotspots = ''
+            desktop_copy = '<div class="ecw-story-native-copy">'+story_copy(slide,index)+'</div>' if index in (3,4) else ''
+            tools = '<div class="ec-page-tools ecw-demo-tools" data-ec-page="es-page-08"><div><button type="button" data-ec-replay>重播动效</button><button type="button" data-ec-demo="teams">组建战队</button><button type="button" data-ec-demo="schedule">安排赛程</button></div></div>' if index == 6 else ''
             if index == 1:
                 hotspots = '<div class="ecw-flow-focus" aria-label="查看各阶段">'+''.join(f'<button type="button" style="--ecw-column:{i}" aria-label="{t}" data-ecw-flow="{i}"></button>' for i,t in enumerate(['发起赛事','报名参赛','安排赛程','直播对局','公布赛果']))+'</div>'
-            units.append(f'<section class="ecw-unit ecw-unit-{index}" aria-label="{escape(slide["name"].split(" / ")[-1])}">{heading}'
+            units.append(f'<section class="ecw-unit ecw-unit-{index}" aria-label="{escape(slide["name"].split(" / ")[-1])}">{desktop_copy}{heading}'
                 f'<figure class="ec-figure ecw-figure" id="es-page-{number}"{focus} data-ecw-start="{start}" style="--ecw-start:{start};--ecw-ratio:1920/{end-start}" aria-label="{escape(slide["name"])}" data-figma-id="{slide["id"]}">'
                 f'<div class="ec-canvas">{body(slide)}</div>{hotspots}<div class="ecw-mobile">{mobile(slide,index)}</div>'
-                f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure></section>')
+                f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure>{tools}</section>')
+        if first == 3:
+            units = ['<div class="ecw-story" aria-label="办赛策略与比赛头图，滚动切换"><div class="ecw-story-beats">'+''.join(units[:2])+'</div>'+story_visual(slides)+'</div>']+units[2:]
         sections.append(f'<section class="ec-chapter" id="{anchor}" data-case-chapter aria-label="{title}">{"".join(units)}</section>')
     nav = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor,label,_,_ in CHAPTERS)
     return '<main class="ecw-web" id="main"><div class="ecw-atmosphere" aria-hidden="true"></div><header class="ecw-wrap ecw-mast"><h1 class="ecw-sr">抖音游戏赛事能力建设</h1><a href="/#project-douyin-esports">← 返回精选作品</a><a href="/work/douyin-esports-slides.html">查看原版案例 ↗</a></header>' \
@@ -157,7 +190,7 @@ def apply_douyin_esports_web(output):
     result = re.sub(r'<main\b.*?</main>',lambda _:content(page),page,count=1,flags=re.S)
     result = result.replace('esports-case','esports-case esports-web-case',1)
     assets = ''
-    for name in ['douyin-esports-web.css','douyin-esports-web.js']:
+    for name in ['douyin-esports-web.css','douyin-esports-web.js','douyin-esports-orbit.js']:
         data = (SOURCE/name).read_bytes()
         (output/name).write_bytes(data)
         url = '/'+name+'?v='+sha256(data).hexdigest()[:12]
