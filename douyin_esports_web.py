@@ -37,13 +37,12 @@ LIVE_STEPS = [
 def body(slide, selected=None):
     source = slide['html']
     root = Layers(source).roots[0]
-    page_background = next((n.attrs.get('style','').removeprefix('background-image:') for n in root.children if n.attrs.get('data-name') == '视觉素材与模板'), '')
     def opening(node):
         text = node.opening
-        if node.attrs.get('data-node-id') == '1456:117429' and page_background:
-            local = node.attrs['style'].removeprefix('background-image:').rstrip(';')
-            count = page_background.count('url("data:') + 1
-            style = 'background-image:'+local+','+page_background.rstrip(';')+';background-size:100% 100%,'+','.join(['1920px 1080px']*count)+';background-position:0 0,'+','.join(['-96px -752px']*count)+';background-repeat:no-repeat;background-color:rgb(2,2,7)'
+        if node.attrs.get('data-node-id') == '1456:117429':
+            # Fade only the original purple fill, not the copy, avatar or border.
+            # No opaque page-background composite underneath this transparent card.
+            style = node.attrs['style'].replace("opacity='1'", "opacity='0.4'")
             text = re.sub(r' style="[^"]*"',lambda _: ' style="'+escape(style,quote=True)+'"',text)
         return text
     def render(node):

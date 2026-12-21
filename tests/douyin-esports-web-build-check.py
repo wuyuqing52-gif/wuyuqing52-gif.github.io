@@ -1,5 +1,6 @@
 """Check reproducible builds and preserve the source artboards and live demos."""
 from pathlib import Path
+from html import unescape
 import json
 import re
 import shutil
@@ -26,6 +27,7 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert page.count('class="ecw-state"') == 7
         assert page.count('class="ecw-rating-path"') == 2
         assert page.count('class="ecw-live-step"') == 5
+        assert unescape(page).count("opacity='0.4'") == 2, 'Desktop/mobile purple fill must both be 40%; originals stay unchanged'
         assert len(re.findall(r'data-ecw-step="\d"',page)) == 5
         assert page.count('class="ecw-story"') == 1
         assert page.count('class="ecw-story-visual"') == 1
