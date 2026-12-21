@@ -46,7 +46,7 @@
 
 连续网页版由 `worldbook_growth_web.py` 在构建结束后生成，保留全部 28 个可见单元；原稿数据与隐藏状态保持。原版入口为 `/work/worldbook-growth-slides.html`，适配与验证见 [世界书连续网页适配](worldbook-growth-web-notes.md)。
 
-## 抖音游戏赛事
+## 抖音游戏赛事能力建设
 
 新增 24 张原始画板和五个交互组件，项目路径为 `/work/douyin-esports.html`。构建入口为 `douyin_esports_case.py`，详细说明与验收记录见 `douyin-esports-notes.md`。赛事素材保留原始格式，不参与发布时的有损预览压缩。
 

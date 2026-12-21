@@ -9,7 +9,7 @@ PROJECT_ORDER = ("dual-screen", "ai-game", "ai-review", "spring-gala", "game-lin
 def selected_projects(content):
     projects = {project["slug"]: project for project in content["projects"]}
     projects.update({
-        "douyin-esports": {"slug":"douyin-esports","title":"抖音游戏赛事","headline":"从主播办赛到观众参与","tags":["赛事搭建","观众评分","赛果配置"],"summary":"串联主播办赛、观众评分和赛果配置，呈现完整的抖音游戏赛事体验。"},
+        "douyin-esports": {"slug":"douyin-esports","title":"抖音游戏赛事能力建设","headline":"从主播办赛到观众参与","tags":["赛事搭建","观众评分","赛果配置"],"summary":"串联主播办赛、观众评分和赛果配置，呈现完整的抖音游戏赛事能力建设体验。"},
         "worldbook-growth": {
             "slug": "worldbook-growth", "title": "世界书增长专项",
             "headline": "从创作者入驻到持续经营",

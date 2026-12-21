@@ -13,7 +13,7 @@ FEATURED = (
     ("spring-gala", "抖音游戏新春会", "活动设计", "edition3/spring-main", "edition3/spring-detail"),
     ("momoyu-ugc", "摸摸鱼 UGC 视频专项", "体验增长", "momoyu-ugc/slide-03-960", None),
     ("worldbook-growth", "世界书增长专项", "B端平台", "worldbook-growth/cover", None),
-    ("douyin-esports", "抖音游戏赛事", "直播体验", "douyin-esports/cover", None),
+    ("douyin-esports", "抖音游戏赛事能力建设", "直播体验", "douyin-esports/cover", None),
 )
 EMAIL = "435456341@qq.com"
 

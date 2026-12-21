@@ -5,7 +5,7 @@ from hashlib import sha256
 import json,re
 ROOT=Path(__file__).resolve().parent
 SLUG='douyin-esports'
-TITLE='抖音游戏赛事'
+TITLE='抖音游戏赛事能力建设'
 CHAPTERS=(('es-background','项目背景',0,2),('es-preparation','赛前办赛',3,6),('es-audience','观众评分',7,11),('es-review','评分与讨论',12,18),('es-results','赛果与晋级',19,21),('es-impact','数据成果',22,23))
 def version(dist,name):
  return '/'+name+'?v='+sha256((Path(dist)/name).read_bytes()).hexdigest()[:12]
@@ -16,11 +16,11 @@ def render_douyin_esports(origin,dist=None):
  assert len(slides)==24 and len({s['id'] for s in slides})==24
  styles=''.join('<link rel="stylesheet" href="'+version(dist,n)+'">' for n in ['douyin-esports.css','douyin-esports-fonts.css','douyin-esports-art.css','demos/esports/motion.css'])
  scripts=''.join('<script src="'+version(dist,n)+'" defer></script>' for n in ['demos/esports/motion.js','douyin-esports.js'])
- start=head(TITLE+' · Yuki Design','串联主播办赛、观众评分和赛果配置，呈现完整的抖音游戏赛事体验。','/work/'+SLUG+'.html')
+ start=head(TITLE+' · Yuki Design','串联主播办赛、观众评分和赛果配置，呈现完整的抖音游戏赛事能力建设体验。','/work/'+SLUG+'.html')
  start=re.sub(r'https://yuki-edition-3\.yuki3316950442\.chatgpt\.site',origin,start)
  start=start.replace('</head>',styles+scripts+'</head>').replace('<body id="top">','<body id="top" class="edition-three e3-case esports-case">')
  nav=''.join(f'<li><a href="#{id}">{title}</a></li>' for id,title,a,b in CHAPTERS)
- content='<main class="wrap detail" id="main"><a class="back-link" href="/#project-douyin-esports">返回精选作品</a><div class="page-mast"><div class="case-heading"><p class="page-kicker">CASE STUDY</p><h1>抖音游戏赛事<span class="lime">.</span></h1></div><ul class="case-tags" aria-label="项目关键词"><li>直播体验</li><li>赛事产品</li></ul></div><div class="case-reading ec-reading"><nav class="case-contents" aria-label="项目章节目录"><span class="eyebrow">项目介绍</span><ol>'+nav+'</ol></nav><article class="ec-article">'
+ content='<main class="wrap detail" id="main"><a class="back-link" href="/#project-douyin-esports">返回精选作品</a><div class="page-mast"><div class="case-heading"><p class="page-kicker">CASE STUDY</p><h1>抖音游戏赛事能力建设<span class="lime">.</span></h1></div><ul class="case-tags" aria-label="项目关键词"><li>直播体验</li><li>赛事产品</li></ul></div><div class="case-reading ec-reading"><nav class="case-contents" aria-label="项目章节目录"><span class="eyebrow">项目介绍</span><ol>'+nav+'</ol></nav><article class="ec-article">'
  for id,title,a,b in CHAPTERS:
   content+=f'<section class="ec-chapter" id="{id}" data-case-chapter aria-label="{title}">'
   for index in range(a,b+1):

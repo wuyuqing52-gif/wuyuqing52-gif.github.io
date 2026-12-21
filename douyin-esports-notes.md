@@ -1,4 +1,4 @@
-# 抖音游戏赛事
+# 抖音游戏赛事能力建设
 
 正式项目页：`/work/douyin-esports.html`。首页入口和后台项目标识为 `douyin-esports`。
 
