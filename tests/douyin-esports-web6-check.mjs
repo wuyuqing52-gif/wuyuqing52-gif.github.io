@@ -13,7 +13,7 @@ async function load(options={}){
 try{
  const page=await load(),errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
- assert.equal(await page.locator('.ecw-unit').count(),21);
+ assert.equal(await page.locator('.ecw-unit').count(),24);
  assert.equal(await page.locator('.ecw-nav a').count(),6);
  assert.equal(await page.locator('[data-esports]').count(),5);
  assert.equal(await page.locator('[data-ec-zoom]').count(),0);
@@ -62,5 +62,5 @@ try{
   else assert.equal(await fallback.locator('[data-ecw-step]').first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
   await fallback.close();
  }
- console.log('PASS: 21 continuous units, seven original paired states, two entry paths, five unclipped/top-aligned phones, six widths, keyboard focus, original rating state across responsive moves, no-JS/reduced motion, no errors.');
+ console.log('PASS: 24 continuous units, seven original paired states, two entry paths, five unclipped/top-aligned phones, six widths, keyboard focus, original rating state across responsive moves, no-JS/reduced motion, no errors.');
 }finally{await browser.close();}

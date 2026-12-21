@@ -12,7 +12,7 @@ async function load(options={}){
 try{
  const p=await load(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});
- assert.equal(await p.locator('.ecw-unit').count(),21);assert.equal(await p.locator('.ecw-nav a').count(),6);
+ assert.equal(await p.locator('.ecw-unit').count(),24);assert.equal(await p.locator('.ecw-nav a').count(),6);
  assert.equal(await p.locator('.ecw-state-track > .ecw-state:not([data-ecw-clone])').count(),7);
  assert.equal(await p.locator('[data-ecw-clone][aria-hidden="true"]').count(),7);
  assert.equal(await p.locator('[data-ec-zoom]').count(),0);
@@ -50,7 +50,7 @@ try{
   }
  }
  await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>scrollTo(0,document.querySelector('.ecw-band-discussion').getBoundingClientRect().top+scrollY-180));await p.screenshot({path:out+'/1440-discussion-band.png'});
- assert.ok(await p.locator('.ecw-band-discussion').evaluate(e=>{const s=getComputedStyle(e);return s.borderTopLeftRadius==='56px'&&s.backgroundColor==='rgb(41, 35, 62)';}));
+ assert.ok(await p.locator('.ecw-band-discussion').evaluate(e=>{const s=getComputedStyle(e);return s.borderTopLeftRadius==='56px'&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(e,'::before').backgroundImage.includes('radial-gradient');}));
  for(const [num,ids] of [['15',['1450:73579','1450:73609']],['16',['1465:60261','1465:60291']]]){
   const root='#es-page-'+num+' > .ec-canvas ';await p.locator('#es-page-'+num).scrollIntoViewIfNeeded();
   console.log('join',num,await p.locator(root+'[data-node-id="'+ids[0]+'"],'+root+'[data-node-id="'+ids[1]+'"]').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.nodeId,top:r.top,bottom:r.bottom};})));
@@ -61,5 +61,5 @@ try{
   for(const number of ['13','16','17','18']){await fallback.locator('#es-page-'+number).scrollIntoViewIfNeeded();assert.ok(await fallback.locator('#es-page-'+number).evaluate(e=>e.getBoundingClientRect().height>100));}
   assert.ok(await fallback.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await fallback.close();
  }
- assert.deepEqual(errors,[]);console.log('PASS: 02–18, continuous seven-group marquee including hover/pause/offscreen, seven widths, original gradient stroke and 40% fill, removed rules, one shared background division, no-JS/reduced motion.');
+ assert.deepEqual(errors,[]);console.log('PASS: 02–25, continuous seven-group marquee including hover/pause/offscreen, seven widths, original gradient stroke and 40% fill, removed rules, chapter-edge gradients, no-JS/reduced motion.');
 }finally{await browser.close();}

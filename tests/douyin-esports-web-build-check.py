@@ -16,14 +16,15 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
     shutil.copytree(source,root,ignore=shutil.ignore_patterns('.git','__pycache__','outputs'))
     previous = None
     originals = (root/'douyin-esports-slides.json').read_bytes()
+    original_main = main((root/'dist/work/douyin-esports-slides.html').read_text())
     art = (root/'dist/douyin-esports-art.css').read_bytes()
     for _ in range(2):
         subprocess.run([sys.executable,'-B','build.py'],cwd=root,check=True)
         page = (root/'dist/work/douyin-esports.html').read_text()
         original = (root/'dist/work/douyin-esports-slides.html').read_text()
-        assert page.count('class="ecw-unit ecw-unit-') == 21
-        assert page.count('template data-ecw-original') == 21
-        assert page.count('class="ec-figure ') == 21 and page.count('class="ec-figure"') == 3
+        assert page.count('class="ecw-unit ecw-unit-') == 24
+        assert page.count('template data-ecw-original') == 24
+        assert page.count('class="ec-figure ') == 24 and page.count('class="ec-figure"') == 0
         assert page.count('class="ecw-state"') == 7
         assert page.count('class="ecw-rating-path"') == 2
         assert page.count('class="ecw-live-step"') == 5
@@ -32,6 +33,7 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert page.count('class="ecw-history-step"') == 3
         assert 'data-ecw-demo-home="duel"' in page and 'data-ecw-demo-home="group"' in page
         assert page.count('class="ecw-band ecw-band-discussion"') == 1
+        assert page.count('class="ecw-band ecw-band-impact"') == 1
         assert page.count('data-ecw-marquee>') == 1
         assert unescape(page).count("opacity='0.4'") == 2, 'Desktop/mobile purple fill must both be 40%; originals stay unchanged'
         assert len(re.findall(r'data-ecw-step="\d"',page)) == 5
@@ -48,9 +50,9 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert 'data-ec-zoom' not in page
         assert (root/'douyin-esports-slides.json').read_bytes() == originals
         assert (root/'dist/douyin-esports-art.css').read_bytes() == art
-        for slide in json.loads(originals)[21:]:
-            number = slide['name'].split(' / ')[0]
-            assert figure(page,number) == figure(original,number),number
+        assert main(original) == original_main, 'Full original presentation must stay byte-for-byte'
+        for slide in json.loads(originals):
+            assert '<template data-ecw-original><div class="ec-canvas">'+slide['html']+'</div></template>' in page,slide['name']
         for asset in re.findall(r'(?:src|href)="(/[^"?#]+)',page):
             if asset != '/':
                 assert (root/'dist'/asset.lstrip('/')).exists(),asset
@@ -59,4 +61,4 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         previous = page
     subprocess.run([sys.executable,'-B','douyin_esports_web.py'],cwd=root,check=True)
     assert (root/'dist/work/douyin-esports.html').read_text() == previous
-print('PASS: full build twice, idempotent adaptation, 02–22 units, revision pair, history flow, original result demos, shared discussion band, original art/assets, later 3 boards and runtime preserved.')
+print('PASS: full build twice, idempotent adaptation, all 24 units (02–25), chapter edge bands, original result demos, original main byte-for-byte, all source artboards/assets and runtime preserved.')

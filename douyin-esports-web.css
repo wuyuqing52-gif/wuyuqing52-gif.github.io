@@ -37,7 +37,11 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-web .ec-chapter .ec-figure:not(.ecw-figure){margin-top:124px}
 .ecw-web .ec-chapter .ec-figure:not(.ecw-figure):first-child{margin-top:0}
 .ecw-band{position:relative;isolation:isolate;margin-top:124px;padding-block:80px;border-radius:56px}
-.ecw-band-discussion{background:radial-gradient(ellipse 1300px 1100px at 92% 3%,#5b68aa26,transparent 80%),radial-gradient(ellipse 1450px 1600px at 3% 75%,#80629420,transparent 85%),#29233e}
+.ecw-band{background:transparent}
+/* Color lives only at a chapter's two edges, fading back to the shared paper. */
+.ecw-band::before,.ecw-band::after{content:"";position:absolute;inset-inline:0;height:clamp(280px,28vw,400px);z-index:-1;pointer-events:none}
+.ecw-band::before{top:0;border-radius:56px 56px 0 0;background:radial-gradient(ellipse 70% 95% at 50% 0%,#d8acf49e 0%,#9565cf57 35%,#43297233 60%,transparent 84%),linear-gradient(to bottom,#25193e91,transparent 85%)}
+.ecw-band::after{bottom:0;border-radius:0 0 56px 56px;background:radial-gradient(ellipse 70% 95% at 50% 100%,#d8acf49e 0%,#9565cf57 35%,#43297233 60%,transparent 84%),linear-gradient(to top,#25193e91,transparent 85%)}
 .ecw-region{position:relative;container-type:inline-size;width:100%;overflow:hidden}
 .ecw-region-canvas{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(calc(100cqw / (var(--ecw-width) * 1px))) translate(calc(-1px * var(--ecw-x)),calc(-1px * var(--ecw-y)));font-family:'PingFang SC',sans-serif;color:white;line-height:normal;font-size:16px}
 .ecw-region-canvas,.ecw-region-canvas *{box-sizing:border-box;border-width:0;border-style:solid}
@@ -177,6 +181,25 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-history-step>p{font:16px/1.8 'PingFang SC',sans-serif;color:#c8c0d5;text-align:center;margin:22px auto 0;max-width:380px}
 .ecw-results-desktop{min-width:680px}
 .ecw-results-phone{max-width:253px;margin:40px auto 0}
+.ecw-unit-21 .ec-canvas [data-figma-slot="1466:63300"]{top:523px!important}
+.ecw-unit-21 .ec-canvas [data-figma-slot="1466:63301"]{top:582px!important}
+.ecw-unit-21 .ec-canvas [data-figma-slot="1466:63302"]{top:763px!important}
+.ecw-unit-21 .ec-canvas [data-figma-slot="1466:63303"]{top:822px!important}
+.ecw-unit-21 .ec-canvas [data-figma-slot="1466:63282"]{opacity:.25;mask-image:linear-gradient(to bottom,black 0%,black 28%,transparent 52%)}
+.ecw-advancement-main{min-width:680px}
+.ecw-advancement-detail{max-width:625px;margin:40px auto}
+.ecw-advancement-research{max-width:441px;margin:40px auto 0}
+.ecw-advancement-research>p{font:16px/1.8 'PingFang SC',sans-serif;color:#c8c0d5;text-align:center;margin:20px 0 0}
+.ecw-impact-primary{max-width:450px;margin:0 auto 28px}
+.ecw-impact-phone{max-width:375px;margin:36px auto 40px}
+.ecw-impact-detail{min-width:600px}
+.ecw-impact-metrics{display:grid;gap:32px;margin:40px auto 0}
+.ecw-impact-metrics>.ecw-region{max-width:190px;margin-inline:auto}
+.ecw-scale-metrics{display:grid;gap:26px}
+.ecw-scale-metrics>.ecw-region{max-width:528px;margin-inline:auto}
+.ecw-scale-subtitle{font:700 23px/1.6 'Douyin Sans',sans-serif;color:#f4f1fc;text-align:center;margin:46px 0 30px}
+.ecw-unit-23 .ec-canvas [data-name="重点"]{transition:filter .25s}
+.ecw-unit-23 .ec-canvas [data-name="重点"]:hover{filter:brightness(1.08)}
 /* Exact original inside stroke: three gradient stops, 1.5px, 28px corners. */
 .ecw-web .ec-canvas [data-node-id="1456:117429"]{border-width:0!important}
 .ecw-web .ec-canvas [data-node-id="1456:117429"]::before{content:"";position:absolute;inset:0;border-radius:28px;padding:1.5px;pointer-events:none;background:linear-gradient(95.217deg,rgba(219,217,255,.82) -9.55%,rgba(132,131,255,.38) 50%,rgba(176,166,254,.13) 109.55%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
@@ -190,9 +213,10 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-live-focus button{position:absolute;left:calc(var(--ecw-step-x) / 1920 * 100%);top:calc(9 / 680 * 100%);width:calc(var(--ecw-step-w) / 1920 * 100%);height:calc(var(--ecw-step-h) / 680 * 100%);padding:0;border:1px solid transparent;border-radius:10px;background:transparent;pointer-events:auto;cursor:pointer;transition:box-shadow .25s,border-color .25s}
 .ecw-live-focus button:hover,.ecw-live-focus button[aria-pressed="true"]{border-color:#c1a1ff66;box-shadow:0 0 26px #aa83e626}
 @media(max-width:760px){.ecw-live-focus.is-enhanced{display:none}}
-@media(max-width:760px){.ecw-band{margin-top:108px;padding-block:56px;border-radius:32px}.ecw-state-track{gap:24px}}
+@media(max-width:760px){.ecw-band{margin-top:108px;padding-block:56px;border-radius:32px}.ecw-band::before,.ecw-band::after{height:260px}.ecw-band::before{border-radius:32px 32px 0 0}.ecw-band::after{border-radius:0 0 32px 32px}.ecw-state-track{gap:24px}}
 @media(min-width:600px) and (max-width:760px){.ecw-live-steps,.ecw-reply-steps,.ecw-revision-states{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.ecw-live-focus button,.ecw-unit-11 .ec-canvas [data-name^="评分卡 /"],.ecw-unit-12 .ec-canvas [data-figma-slot],.ecw-unit-16 .ec-canvas [data-name^="界面 /"],.ecw-unit-17 .ec-canvas [data-figma-slot="1485:59819"]{transition:none}}
+@media(min-width:600px) and (max-width:760px){.ecw-scale-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ecw-impact-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.ecw-live-focus button,.ecw-unit-11 .ec-canvas [data-name^="评分卡 /"],.ecw-unit-12 .ec-canvas [data-figma-slot],.ecw-unit-16 .ec-canvas [data-name^="界面 /"],.ecw-unit-17 .ec-canvas [data-figma-slot="1485:59819"],.ecw-unit-23 .ec-canvas [data-name="重点"]{transition:none}}
 @media(prefers-reduced-motion:reduce){.ecw-chart-waiting{clip-path:none;transition:none}.ecw-unit-9 .ec-canvas [data-name^="界面 /"]{transition:none}}
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){
  .ecw-story{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,.58fr);gap:40px;position:relative}

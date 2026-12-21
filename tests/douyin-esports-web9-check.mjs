@@ -12,7 +12,7 @@ async function load(options={}){
 try{
  const page=await load(),errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
- assert.equal(await page.locator('.ecw-unit').count(),21);assert.equal(await page.locator('.ecw-nav a').count(),6);
+ assert.equal(await page.locator('.ecw-unit').count(),24);assert.equal(await page.locator('.ecw-nav a').count(),6);
  assert.equal(await page.locator('[data-esports]').count(),5);assert.equal(await page.locator('[data-ec-zoom]').count(),0);
  for(const width of [320,390,760,1024,1147,1440,1920]){
   await page.setViewportSize({width,height:1000});
@@ -37,7 +37,7 @@ try{
   }
  }
  await page.setViewportSize({width:1440,height:1000});
- const band=page.locator('.ecw-band-discussion');assert.equal(await band.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(41, 35, 62)');
+ const band=page.locator('.ecw-band-discussion');assert.equal(await band.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
  await page.evaluate(()=>scrollTo(0,document.querySelector('.ecw-band-discussion').getBoundingClientRect().top+scrollY-180));
  await page.screenshot({path:out+'/1440-clear-background-division.png'});
  await page.locator('#es-page-22').scrollIntoViewIfNeeded();
@@ -61,5 +61,5 @@ try{
   await fallback.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS: 02–22, equal explanatory whitespace, clear discussion band, seven widths, original revision/history/result art, both manual result demos, responsive/dialog state preservation, no-JS/reduced motion.');
+ console.log('PASS: 02–25, equal explanatory whitespace, gradient discussion edges, seven widths, original revision/history/result art, both manual result demos, responsive/dialog state preservation, no-JS/reduced motion.');
 }finally{await browser.close();}
