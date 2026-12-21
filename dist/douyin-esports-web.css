@@ -22,9 +22,6 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-unit-2 .ec-canvas [data-name]:is([data-node-id="1476:63941"],[data-node-id="1476:63944"],[data-node-id="1476:63947"]){mask-image:linear-gradient(to bottom,black,black 75%,transparent 100%);transition:filter .3s ease}
 .ecw-unit-2 .ec-canvas .ec-slot:is([data-figma-slot="1476:63941"],[data-figma-slot="1476:63944"],[data-figma-slot="1476:63947"]):hover{filter:brightness(1.09)}
 .ecw-unit-4 .ec-canvas [data-figma-slot="1467:67382"]{mask-image:linear-gradient(to bottom,black,transparent 44%)}
-.ecw-web .ecw-tools{position:relative;z-index:2;justify-content:flex-end;padding:14px 0 0}
-.ecw-tools button{background:#211a2d80;border-color:#7a649445;border-radius:20px;opacity:.75}
-.ecw-tools button:hover,.ecw-tools button:focus-visible{opacity:1}
 .ecw-mobile{display:none}
 .ecw-flow-focus{position:absolute;inset:0;pointer-events:none}
 .ecw-flow-focus button{position:absolute;left:calc((275 + var(--ecw-column) * 309) / 1920 * 100%);top:0;width:calc(306 / 1920 * 100%);height:100%;padding:0;border:1px solid transparent;border-radius:12px;background:transparent;pointer-events:auto;transition:background .25s,border-color .25s;cursor:default}
@@ -48,7 +45,7 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-hero-copy>div p{margin:0;width:auto!important;height:auto!important;line-height:1.8!important}.ecw-hero-copy>div span{background:none!important;-webkit-text-fill-color:currentColor!important;white-space:normal!important}
 .ecw-hero-copy>div span:nth-child(2){color:#f4cd78;font-weight:600}
 .ecw-pill{display:inline-flex;padding:6px 24px;border-radius:30px;background:linear-gradient(100deg,#dec9ff,#a68aff);color:#171022;font-size:14px;font-weight:600}
-.ecw-mobile-hero-art{position:relative;aspect-ratio:1.25;overflow:hidden;margin-top:28px;mask-image:linear-gradient(to bottom,black 78%,transparent)}
+.ecw-mobile-hero-art{position:relative;aspect-ratio:1.25;overflow:hidden;margin-top:28px;mask-image:linear-gradient(to bottom,transparent,black 13%,black 78%,transparent),linear-gradient(to right,transparent,black 8%,black 92%,transparent);mask-composite:intersect}
 .ecw-mobile-hero-art img{position:absolute;width:200%;max-width:none;height:138%!important;left:-50%;top:-22%;object-fit:fill}
 .ecw-pan{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
 .ecw-pan-hint{font:12px/1.5 'PingFang SC',sans-serif;color:#a99ebd;text-align:right;margin:0 0 16px}
@@ -81,4 +78,6 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 
 .ecw-unit-0 .ec-canvas [data-node-id="1456:108149"]{mask-image:linear-gradient(to bottom,transparent 0%,black 15%,black 80%,transparent),linear-gradient(to right,transparent,black 12%,black 90%,transparent);mask-composite:intersect}
 /* All hero copy ends above 800px; only the artwork's reflected base fades here. */
-.ecw-unit-0 .ecw-figure>.ec-canvas{mask-image:linear-gradient(to bottom,black 0px,black 905px,transparent 1080px)}
+.ecw-unit-0 .ecw-figure>.ec-canvas{mask-image:linear-gradient(to bottom,transparent 170px,black 265px,black 905px,transparent 1080px),linear-gradient(to right,transparent,black 90px,black 1830px,transparent 1920px);mask-composite:intersect}
+.ecw-orbit-canvas{pointer-events:none;max-width:none;display:block}
+.ecw-orbit-canvas[hidden]{display:none}

@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert 'class="ecw-web"' not in original
         assert '<meta name="robots" content="noindex">' in original
         assert page.count('/douyin-esports-web.js?') == 1
+        assert 'data-ec-zoom' not in page
         assert (root/'douyin-esports-slides.json').read_bytes() == originals
         assert (root/'dist/douyin-esports-art.css').read_bytes() == art
         for slide in json.loads(originals)[5:]:

@@ -127,18 +127,18 @@ def content(original):
             if index >= len(BOUNDS):
                 old = re.search(r'<figure\b[^>]*id="es-page-'+number+r'".*?</figure>\s*<div class="ec-page-tools".*?</div></div>',original,re.S)
                 assert old, number
-                units.append(old[0])
+                units.append(re.sub(r'<button\b[^>]*data-ec-zoom[^>]*>.*?</button>', '', old[0], flags=re.S))
                 continue
             start,end = BOUNDS[index]
+            focus = ' tabindex="0"' if index == 0 else ''
             heading = f'<header class="ecw-heading"><h2>{HEADINGS[index]}</h2></header>' if index in HEADINGS else ''
             hotspots = ''
             if index == 1:
                 hotspots = '<div class="ecw-flow-focus" aria-label="查看各阶段">'+''.join(f'<button type="button" style="--ecw-column:{i}" aria-label="{t}" data-ecw-flow="{i}"></button>' for i,t in enumerate(['发起赛事','报名参赛','安排赛程','直播对局','公布赛果']))+'</div>'
             units.append(f'<section class="ecw-unit ecw-unit-{index}" aria-label="{escape(slide["name"].split(" / ")[-1])}">{heading}'
-                f'<figure class="ec-figure ecw-figure" id="es-page-{number}" data-ecw-start="{start}" style="--ecw-start:{start};--ecw-ratio:1920/{end-start}" aria-label="{escape(slide["name"])}" data-figma-id="{slide["id"]}">'
+                f'<figure class="ec-figure ecw-figure" id="es-page-{number}"{focus} data-ecw-start="{start}" style="--ecw-start:{start};--ecw-ratio:1920/{end-start}" aria-label="{escape(slide["name"])}" data-figma-id="{slide["id"]}">'
                 f'<div class="ec-canvas">{body(slide)}</div>{hotspots}<div class="ecw-mobile">{mobile(slide,index)}</div>'
-                f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure>'
-                f'<div class="ec-page-tools ecw-tools" data-ec-page="es-page-{number}"><div><button type="button" data-ec-zoom>放大原稿</button></div></div></section>')
+                f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure></section>')
         sections.append(f'<section class="ec-chapter" id="{anchor}" data-case-chapter aria-label="{title}">{"".join(units)}</section>')
     nav = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor,label,_,_ in CHAPTERS)
     return '<main class="ecw-web" id="main"><div class="ecw-atmosphere" aria-hidden="true"></div><header class="ecw-wrap ecw-mast"><h1 class="ecw-sr">抖音游戏赛事能力建设</h1><a href="/#project-douyin-esports">← 返回精选作品</a><a href="/work/douyin-esports-slides.html">查看原版案例 ↗</a></header>' \
