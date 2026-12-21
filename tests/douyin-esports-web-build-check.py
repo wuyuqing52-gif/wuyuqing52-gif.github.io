@@ -20,11 +20,12 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         subprocess.run([sys.executable,'-B','build.py'],cwd=root,check=True)
         page = (root/'dist/work/douyin-esports.html').read_text()
         original = (root/'dist/work/douyin-esports-slides.html').read_text()
-        assert page.count('class="ecw-unit ecw-unit-') == 8
-        assert page.count('template data-ecw-original') == 8
-        assert page.count('class="ec-figure ') == 8 and page.count('class="ec-figure"') == 16
+        assert page.count('class="ecw-unit ecw-unit-') == 11
+        assert page.count('template data-ecw-original') == 11
+        assert page.count('class="ec-figure ') == 11 and page.count('class="ec-figure"') == 13
         assert page.count('class="ecw-story"') == 1
         assert page.count('class="ecw-story-visual"') == 1
+        assert page.count('class="ecw-story-rail"') == 1
         assert page.count('/douyin-esports-orbit.js?') == 1
         assert page.count('data-redbook-runtime') and original.count('data-redbook-runtime')
         assert 'class="ecw-web"' not in original
@@ -33,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert 'data-ec-zoom' not in page
         assert (root/'douyin-esports-slides.json').read_bytes() == originals
         assert (root/'dist/douyin-esports-art.css').read_bytes() == art
-        for slide in json.loads(originals)[8:]:
+        for slide in json.loads(originals)[11:]:
             number = slide['name'].split(' / ')[0]
             assert figure(page,number) == figure(original,number),number
         for asset in re.findall(r'(?:src|href)="(/[^"?#]+)',page):
@@ -44,4 +45,4 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         previous = page
     subprocess.run([sys.executable,'-B','douyin_esports_web.py'],cwd=root,check=True)
     assert (root/'dist/work/douyin-esports.html').read_text() == previous
-print('PASS: full build twice, idempotent adaptation, 02–09 units, one fixed device, orbit, original art/assets, later 16 boards and runtime preserved.')
+print('PASS: full build twice, idempotent adaptation, 02–12 units, aligned device rail, orbit, original art/assets, later 13 boards and runtime preserved.')

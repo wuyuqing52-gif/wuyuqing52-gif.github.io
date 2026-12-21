@@ -4,8 +4,8 @@
  const reduced=matchMedia('(prefers-reduced-motion:reduce)'),surfaces=[];
  const images=[...hero.querySelectorAll('img')].filter(i=>i.getAttribute('src')?.endsWith('/1a2179c27e6da873.png'));
  const W=1500,H=664,TW=1536,TH=96,BAND={x:438,y:340,w:632,h:182};
- let visible=false,hovered=hero.matches(':hover'),focused=hero.contains(document.activeElement),ready=false,raf=0,last=0,phase=0,textures,points;
- const paused=()=>!visible||hovered||focused||reduced.matches||document.hidden;
+ let visible=false,ready=false,raf=0,last=0,phase=0,textures,points;
+ const paused=()=>!visible||reduced.matches||document.hidden;
  const sync=()=>{
   surfaces.forEach(s=>s.canvas.hidden=reduced.matches);
   if(paused()||!ready){cancelAnimationFrame(raf);raf=0;last=0;}
@@ -98,8 +98,6 @@
   phase=(phase+(last?Math.min(now-last,80):0)/26000)%1;last=now;paint();raf=requestAnimationFrame(tick);
  }
  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.12}).observe(hero);
- hero.addEventListener('pointerenter',()=>{hovered=true;sync();});hero.addEventListener('pointerleave',()=>{hovered=false;sync();});
- hero.addEventListener('focusin',()=>{focused=true;sync();});hero.addEventListener('focusout',()=>{focused=false;sync();});
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);addEventListener('resize',align);
  Promise.all(images.map(img=>img.decode())).then(()=>{
   build(images[0]);

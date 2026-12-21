@@ -10,7 +10,9 @@
  function storyLayout(){
   if(compact.matches||reduced.matches)return;
   const bar=(parseFloat(getComputedStyle(nav).top)||0)+nav.offsetHeight;
-  visual.style.top=Math.max(bar+20,bar+(innerHeight-bar-visual.getBoundingClientRect().height)/2)+'px';
+  const height=visual.getBoundingClientRect().height;
+  story.style.setProperty('--ecw-entry-offset',Math.max(0,(beats[0].getBoundingClientRect().height-height)/2)+'px');
+  visual.style.top=Math.max(bar+20,bar+(innerHeight-bar-height)/2)+'px';
  }
  function storyUpdate(){
   if(compact.matches||reduced.matches||performance.now()<lockedUntil)return;
@@ -20,7 +22,7 @@
   const next=current===0?(mid<center+80?1:0):(mid>center+160?0:1);
   if(next!==current){current=next;story.dataset.active=String(next);lockedUntil=performance.now()+650;clearTimeout(release);release=setTimeout(schedule,680);}
  }
- const demoHomes=[...document.querySelectorAll('#es-page-08 > .ec-canvas [data-esports]')].map(node=>({node,home:node.parentElement,kind:node.dataset.esports}));
+ const demoHomes=[...document.querySelectorAll('.ecw-figure > .ec-canvas [data-esports]')].map(node=>({node,home:node.parentElement,kind:node.dataset.esports}));
  function mobileLayout(){
   for(const {node,home,kind} of demoHomes){
    if(document.querySelector('.ec-demo-viewer').contains(node))continue;
@@ -32,6 +34,16 @@
  compact.addEventListener('change',mobileLayout);reduced.addEventListener('change',mobileLayout);
  document.querySelector('.ec-demo-viewer').addEventListener('close',()=>requestAnimationFrame(mobileLayout));
  new ResizeObserver(storyLayout).observe(visual);mobileLayout();
+ const chart=document.querySelector('.ecw-unit-8 .ec-canvas [data-node-id="1426:34472"]');
+ if(chart&&!reduced.matches){
+  chart.classList.add('ecw-chart-waiting');
+  const probe=document.createElement('span');probe.setAttribute('aria-hidden','true');probe.style.cssText='position:absolute;left:96px;top:365px;width:1728px;height:403.659px;opacity:0;pointer-events:none';chart.after(probe);
+  let visible=false,decoded=false;
+  const show=()=>{if(visible&&decoded){chart.classList.add('ecw-chart-shown');reveal.disconnect();probe.remove();}};
+  const reveal=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;show();},{threshold:.15});
+  reveal.observe(probe);Promise.all([...chart.querySelectorAll('img')].map(img=>img.decode())).then(()=>{decoded=true;show();}).catch(()=>{decoded=true;show();});
+  reduced.addEventListener('change',()=>{if(reduced.matches){chart.classList.add('ecw-chart-shown');reveal.disconnect();probe.remove();}});
+ }
  function update(){
   pending=false;
   const top=parseFloat(getComputedStyle(nav).top)||0;
