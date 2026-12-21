@@ -8,20 +8,31 @@ from worldbook_growth_web import Layers
 
 SOURCE = Path(__file__).resolve().parent
 # Crop empty page furniture, never the original content or card copy.
-BOUNDS = [(170, 1080), (270, 945), (205, 1083), (240, 925), (210, 820), (75,1015), (280,955), (120,1080), (250,940), (240,940), (270,955)]
+BOUNDS = [(170, 1080), (270, 945), (205, 1083), (240, 925), (210, 820), (85,1015), (280,955), (120,1080), (340,940), (300,940), (270,955)]
 HEADINGS = {1: '从发起赛事到确认赛果，三方的参与流程', 4: '丰富赛制，小白也能办赛', 5:'报名路径', 6:'报名审核、组队与排期', 8:'局间观众流失与新进观众的看播需求', 9:'以虎扑为代表的竞品玩梗热评氛围浓厚', 10:'按优先级明确视觉重心，强化评星点击感'}
-REMOVED = {'1466:62961', '1467:67384', '1522:156781', '1466:63002','1466:63016','1456:117401','1456:117411'}
+REMOVED = {'1466:62961', '1467:67384', '1522:156781', '1466:63002','1466:63016','1456:117401','1456:117411','1426:34471','1450:68041'}
+SUBTITLES = {8:'1426:34471',9:'1450:68041'}
 
 
 def body(slide, selected=None):
     source = slide['html']
+    root = Layers(source).roots[0]
+    page_background = next((n.attrs.get('style','').removeprefix('background-image:') for n in root.children if n.attrs.get('data-name') == '视觉素材与模板'), '')
+    def opening(node):
+        text = node.opening
+        if node.attrs.get('data-node-id') == '1456:117429' and page_background:
+            local = node.attrs['style'].removeprefix('background-image:').rstrip(';')
+            count = page_background.count('url("data:') + 1
+            style = 'background-image:'+local+','+page_background.rstrip(';')+';background-size:100% 100%,'+','.join(['1920px 1080px']*count)+';background-position:0 0,'+','.join(['-96px -752px']*count)+';background-repeat:no-repeat;background-color:rgb(2,2,7)'
+            text = re.sub(r' style="[^"]*"',lambda _: ' style="'+escape(style,quote=True)+'"',text)
+        return text
     def render(node):
         name = node.attrs.get('data-name', '')
         node_id = node.attrs.get('data-node-id', '')
         if name.startswith(('页眉 /', '页脚 /')) or node_id in REMOVED or node.text.startswith('››› 游戏赛事 /'):
             return ''
         if selected is not None and (node_id in selected or node.attrs.get('data-figma-slot') in selected):
-            return source[node.start:node.end]
+            return opening(node) + source[node.start+len(node.opening):node.end]
         if selected is not None and not node.children:
             return ''
         if not node.children:
@@ -41,12 +52,11 @@ def body(slide, selected=None):
             return ''
         if selected is None:
             pieces.append(source[position:node.end - len('</'+node.tag+'>')])
-        opening = node.opening
+        start_tag = opening(node)
         if name == '视觉素材与模板' or node is root:
             # Background belongs to the article; retain source wrappers and all geometry.
-            opening = opening[:-1] + ' data-ecw-clear>'
-        return opening + ''.join(pieces) + '</'+node.tag+'>'
-    root = Layers(source).roots[0]
+            start_tag = start_tag[:-1] + ' data-ecw-clear>'
+        return start_tag + ''.join(pieces) + '</'+node.tag+'>'
     return render(root)
 
 
@@ -121,17 +131,15 @@ def mobile(slide, index):
         copy = '<div class="ecw-mobile-copy"><span class="ecw-pill">02 比赛中</span><h2>如何让整场比赛<br><span>高潮迭起</span></h2><p>'+words(slide,'1449:79632')+'</p></div>'
         return copy + region(slide,['1516:59697'],(850,115,1070,965),'原稿手持直播间与悬浮评分卡','ecw-audience-art')
     if index == 8:
-        copy = '<div class="ecw-mobile-copy"><p>'+words(slide,'1426:34471')+'</p></div>'
         chart = '<p class="ecw-pan-hint">横向滑动查看趋势图</p><div class="ecw-pan" tabindex="0" aria-label="局间观众趋势，可横向查看">'+region(slide,['1426:34472'],(90,355,1740,425),'原稿在线人数趋势','ecw-trend-region')+'</div>'
         foot = '<div class="ecw-mobile-copy">'+''.join('<h3>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p>' for head,desc in [('1426:34474','1426:34475'),('1426:34476','1426:34477')])+'</div>'
-        return copy+chart+foot
+        return chart+foot
     if index == 9:
         pairs = []
         for title,ids,x in [('虎牙',['1450:68020','1450:68023'],90),('虎扑',['1450:68025','1450:68028'],530),('腾讯体育',['1450:68030','1450:68033'],965),('懂球帝',['1450:68035','1450:68038'],1405)]:
             pairs.append('<section class="ecw-benchmark-case"><h3>'+title+'</h3>'+region(slide,ids,(x,378,395,415),title+'两种评分页面')+'</section>')
-        intro = '<div class="ecw-mobile-copy"><p>'+words(slide,'1450:68041')+'</p></div>'
-        conclusion = '<div class="ecw-benchmark-conclusion"><h3>'+words(slide,'1456:117409')+'</h3><p>'+words(slide,'1456:117404')+'</p></div>'
-        return intro+'<div class="ecw-benchmark-cases">'+''.join(pairs)+'</div>'+conclusion
+        conclusion = '<div class="ecw-benchmark-conclusion"><h3>我的判断</h3><p>'+words(slide,'1456:117404')+'</p></div>'
+        return '<div class="ecw-benchmark-cases">'+''.join(pairs)+'</div>'+conclusion
     card = '<div class="ecw-rating-demo" data-ecw-demo-home="rating"><img src="/demos/esports/assets/card0.png" alt="选手评分卡原稿"></div>'
     photo = '<p class="ecw-pan-hint">横向滑动查看头像细节</p><div class="ecw-pan ecw-photo-pan" tabindex="0">'+region(slide,['1456:117429'],(90,740,840,215),'选手头像透明背景与渐变底')+'</div>'
     copy = '<div class="ecw-priorities">'+''.join('<section class="ecw-mobile-copy"><h3><span class="ecw-priority ecw-priority-'+level+'">'+level+'</span>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p></section>' for level,head,desc in [('P0','1450:68140','1450:68141'),('P2','1450:68148','1450:68149'),('P1','1450:68144','1450:68145')])+'</div>'
@@ -178,7 +186,11 @@ def content(original):
                 continue
             start,end = BOUNDS[index]
             focus = ' tabindex="0"' if index == 0 else ''
-            heading = f'<header class="ecw-heading"><h2>{HEADINGS[index]}</h2></header>' if index in HEADINGS else ''
+            subtitle = '<p>'+words(slide,SUBTITLES[index])+'</p>' if index in SUBTITLES else ''
+            heading = f'<header class="ecw-heading"><h2>{HEADINGS[index]}</h2>{subtitle}</header>' if index in HEADINGS else ''
+            adapted = body(slide)
+            if index == 9:
+                adapted = adapted.replace('抖音的选择','我的判断')
             hotspots = ''
             desktop_copy = '<div class="ecw-story-native-copy">'+story_copy(slide,index)+'</div>' if index in (3,4) else ''
             tools = '<div class="ec-page-tools ecw-demo-tools" data-ec-page="es-page-08"><div><button type="button" data-ec-replay>重播动效</button><button type="button" data-ec-demo="teams">组建战队</button><button type="button" data-ec-demo="schedule">安排赛程</button></div></div>' if index == 6 else ''
@@ -188,13 +200,13 @@ def content(original):
                 hotspots = '<div class="ecw-flow-focus" aria-label="查看各阶段">'+''.join(f'<button type="button" style="--ecw-column:{i}" aria-label="{t}" data-ecw-flow="{i}"></button>' for i,t in enumerate(['发起赛事','报名参赛','安排赛程','直播对局','公布赛果']))+'</div>'
             units.append(f'<section class="ecw-unit ecw-unit-{index}" aria-label="{escape(slide["name"].split(" / ")[-1])}">{desktop_copy}{heading}'
                 f'<figure class="ec-figure ecw-figure" id="es-page-{number}"{focus} data-ecw-start="{start}" style="--ecw-start:{start};--ecw-ratio:1920/{end-start}" aria-label="{escape(slide["name"])}" data-figma-id="{slide["id"]}">'
-                f'<div class="ec-canvas">{body(slide)}</div>{hotspots}<div class="ecw-mobile">{mobile(slide,index)}</div>'
+                f'<div class="ec-canvas">{adapted}</div>{hotspots}<div class="ecw-mobile">{mobile(slide,index)}</div>'
                 f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure>{tools}</section>')
         if first == 3:
             units = ['<div class="ecw-story" aria-label="办赛策略与比赛头图，滚动切换"><div class="ecw-story-beats">'+''.join(units[:2])+'</div>'+story_visual(slides)+'</div>']+units[2:]
         sections.append(f'<section class="ec-chapter" id="{anchor}" data-case-chapter aria-label="{title}">{"".join(units)}</section>')
     nav = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor,label,_,_ in CHAPTERS)
-    return '<main class="ecw-web" id="main"><div class="ecw-atmosphere" aria-hidden="true"></div><header class="ecw-wrap ecw-mast"><h1 class="ecw-sr">抖音游戏赛事能力建设</h1><a href="/#project-douyin-esports">← 返回精选作品</a><a href="/work/douyin-esports-slides.html">查看原版案例 ↗</a></header>' \
+    return '<main class="ecw-web" id="main"><div class="ecw-atmosphere" aria-hidden="true"></div><header class="ecw-wrap ecw-mast"><div class="ecw-mast-links"><a href="/#project-douyin-esports">← 返回精选作品</a><a href="/work/douyin-esports-slides.html">查看原版案例 ↗</a></div><p>CASE STUDY / 业务洞察 · 设计专项 · 产设共创</p><h1>抖音游戏赛事能力建设</h1></header>' \
         f'<nav class="ecw-nav" aria-label="案例章节"><div class="ecw-wrap">{nav}</div></nav><article class="ecw-wrap ec-article">{"".join(sections)}</article></main>'
 
 

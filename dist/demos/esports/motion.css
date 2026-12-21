@@ -21,7 +21,7 @@
 .es-stars button{height:100%;width:8.3565cqw;position:relative;-webkit-tap-highlight-color:transparent}
 .es-stars img{position:absolute;inset:0;width:6.128cqw;height:6.128cqw;margin:auto;pointer-events:none;transform-origin:50% 49%}
 .es-ink{opacity:0}
-.es-composer{position:absolute;inset:72.414% 0 0;display:flex;align-items:center;gap:1.67cqw;padding:0 2.786cqw 0 3.343cqw;background:none}
+.es-composer{position:absolute;inset:72.414% 0 0;display:flex;align-items:center;gap:1.67cqw;padding:0 2.786cqw 0 3.343cqw;background:#21212a}
 .es-user{height:8.91cqw;width:8.91cqw;flex:none;border-radius:50%;background:url(assets/card0.png) 3.951368% 93.75%/1128.125% 550% no-repeat}
 [data-esports] .es-composer input{flex:1;background:url("assets/rate-bubble.svg") center/100% 100% no-repeat;padding:0 3.6cqw;border-radius:1.3cqw;height:8.9cqw;font-size:3.34cqw}
 .es-composer input::placeholder{color:#96969e}

@@ -26,6 +26,8 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert page.count('class="ecw-story"') == 1
         assert page.count('class="ecw-story-visual"') == 1
         assert page.count('class="ecw-story-rail"') == 1
+        assert '<h1>抖音游戏赛事能力建设</h1>' in page
+        assert '<h3>我的判断</h3>' in page
         assert page.count('/douyin-esports-orbit.js?') == 1
         assert page.count('data-redbook-runtime') and original.count('data-redbook-runtime')
         assert 'class="ecw-web"' not in original
