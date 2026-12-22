@@ -3,6 +3,7 @@ from pathlib import Path
 from html import escape
 from hashlib import sha256
 import json,re
+from edition3_gallery import ESPORTS_TAGS
 ROOT=Path(__file__).resolve().parent
 SLUG='douyin-esports'
 TITLE='抖音游戏赛事能力建设'
@@ -20,7 +21,8 @@ def render_douyin_esports(origin,dist=None):
  start=re.sub(r'https://yuki-edition-3\.yuki3316950442\.chatgpt\.site',origin,start)
  start=start.replace('</head>',styles+scripts+'</head>').replace('<body id="top">','<body id="top" class="edition-three e3-case esports-case">')
  nav=''.join(f'<li><a href="#{id}">{title}</a></li>' for id,title,a,b in CHAPTERS)
- content='<main class="wrap detail" id="main"><a class="back-link" href="/#project-douyin-esports">返回精选作品</a><div class="page-mast"><div class="case-heading"><p class="page-kicker">CASE STUDY</p><h1>抖音游戏赛事能力建设<span class="lime">.</span></h1></div><ul class="case-tags" aria-label="项目关键词"><li>直播体验</li><li>赛事产品</li></ul></div><div class="case-reading ec-reading"><nav class="case-contents" aria-label="项目章节目录"><span class="eyebrow">项目介绍</span><ol>'+nav+'</ol></nav><article class="ec-article">'
+ tags=''.join('<li>'+escape(tag)+'</li>' for tag in ESPORTS_TAGS)
+ content='<main class="wrap detail" id="main"><a class="back-link" href="/#project-douyin-esports">返回精选作品</a><div class="page-mast"><div class="case-heading"><p class="page-kicker">CASE STUDY</p><h1>抖音游戏赛事能力建设<span class="lime">.</span></h1></div><ul class="case-tags" aria-label="项目关键词">'+tags+'</ul></div><div class="case-reading ec-reading"><nav class="case-contents" aria-label="项目章节目录"><span class="eyebrow">项目介绍</span><ol>'+nav+'</ol></nav><article class="ec-article">'
  for id,title,a,b in CHAPTERS:
   content+=f'<section class="ec-chapter" id="{id}" data-case-chapter aria-label="{title}">'
   for index in range(a,b+1):

@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import re
 from worldbook_growth_web import Layers
+from edition3_gallery import ESPORTS_TAGS
 
 SOURCE = Path(__file__).resolve().parent
 # Crop empty page furniture, never the original content or card copy.
@@ -338,7 +339,7 @@ def content(original):
             section = '<div class="ecw-band ecw-band-'+band+'">'+section+'</div>'
         sections.append(section)
     nav = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor,label,_,_ in CHAPTERS)
-    return '<main class="ecw-web" id="main"><div class="ecw-atmosphere" aria-hidden="true"></div><header class="ecw-wrap ecw-mast"><div class="ecw-mast-links"><a href="/#project-douyin-esports">← 返回精选作品</a><a href="/work/douyin-esports-slides.html">查看原版案例 ↗</a></div><p>CASE STUDY / 业务洞察 · 设计专项 · 产设共创</p><h1>抖音游戏赛事能力建设</h1></header>' \
+    return '<main class="ecw-web" id="main"><div class="ecw-atmosphere" aria-hidden="true"></div><header class="ecw-wrap ecw-mast"><div class="ecw-mast-links"><a href="/#project-douyin-esports">← 返回精选作品</a><a href="/work/douyin-esports-slides.html">查看原版案例 ↗</a></div><p>CASE STUDY / '+ ' · '.join(escape(tag) for tag in ESPORTS_TAGS) +'</p><h1>抖音游戏赛事能力建设</h1></header>' \
         f'<nav class="ecw-nav" aria-label="案例章节"><div class="ecw-wrap">{nav}</div></nav><article class="ec-article">{"".join(sections)}</article></main>'
 
 
