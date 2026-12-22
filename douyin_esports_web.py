@@ -67,6 +67,8 @@ def body(slide, selected=None):
     def render(node):
         name = node.attrs.get('data-name') or ''
         node_id = node.attrs.get('data-node-id', '')
+        if node_id == '1467:70324':
+            return ''
         if name.startswith(('页眉 /', '页脚 /')) or node_id in REMOVED or (node.text or '').startswith('››› 游戏赛事 /'):
             return ''
         if selected is not None and (node_id in selected or node.attrs.get('data-figma-slot') in selected):
@@ -153,7 +155,7 @@ def mobile(slide, index):
         return copy + region(slide, ['1449:72883'], (798,250,1055,665), '原稿直播伴侣办赛工具')
     if index == 4:
         copy = '<div class="ecw-mobile-copy"><h3>'+words(slide,'1467:67398')+'</h3><p>'+words(slide,'1467:67399')+'</p><h3>'+words(slide,'1467:67400')+'</h3><p>'+words(slide,'1467:67401')+'</p></div>'
-        return copy + region(slide, ['1467:67402','1467:70324'], (795,220,980,590), '赛制预览与比赛头图原位放大')
+        return copy + region(slide, ['1467:67402'], (795,220,980,590), '赛制预览')
     if index == 5:
         first = region(slide,['1449:78793','1449:79587','1449:79588','1449:79590'],(120,230,570,680),'从直播间点击赛事入口')
         detail = region(slide,['1449:79206'],(670,85,325,930),'完整赛事详情与报名入口')
@@ -241,8 +243,8 @@ def story_copy(slide,index):
 def story_visual(slides):
     from douyin_esports_ai import stage
     device = region(slides[3],['1449:72883'],(798,250,1055,665),'固定直播伴侣笔记本')
-    callout = region(slides[4],['1467:70324'],(1215,606,550,198),'比赛头图局部放大')
-    visual = '<div class="ecw-story-visual">'+device+'<div class="ecw-story-focus" aria-hidden="true"></div><div class="ecw-story-callout">'+callout+'<button type="button" class="ecw-ai-native-open" data-ai-native-open aria-label="获取 AI 头图" aria-expanded="false"></button></div></div>'
+    window = region(slides[3],['1449:72933'],(1076.390625,326.875,497.827148,560.72),'完整创建比赛弹窗','ecw-create-native')
+    visual = '<div class="ecw-story-visual">'+device+'<div class="ecw-create-window" aria-label="创建比赛，原弹窗整体放大">'+window+'<button type="button" class="ecw-ai-native-open" data-ai-native-open aria-label="获取 AI 头图" aria-expanded="false"></button></div></div>'
     return '<div class="ecw-story-rail">'+stage(visual)+'</div>'
 
 

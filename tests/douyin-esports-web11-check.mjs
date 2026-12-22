@@ -1,8 +1,8 @@
 import {chromium} from '/Users/bytedance/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-const out='/Users/bytedance/Documents/ChatGPT/2026/output/esports-web11';
-const url='http://127.0.0.1:4190/work/douyin-esports.html?preview=web11&admin_preview=1';
+const out='/Users/bytedance/Documents/ChatGPT/2026/output/esports-web12';
+const url='http://127.0.0.1:4190/work/douyin-esports.html?preview=web12&admin_preview=1';
 const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 await mkdir(out,{recursive:true});
 const errors=[];
@@ -25,11 +25,15 @@ async function shot(page,name){await page.screenshot({path:out+'/'+name+'.png'})
 try{
  const page=await load(),root=page.locator('[data-ecw-ai]');
  assert.equal(await page.locator('.ecw-unit').count(),24);assert.equal(await page.locator('[data-esports]').count(),5);assert.equal(await root.count(),1);
+ assert.equal(await page.locator('.ecw-story-focus,.ecw-story-callout').count(),0);
  await arrive(page);await page.waitForTimeout(500);await shot(page,'1440-focus');
  const top=await page.locator('.ecw-story-ai-beat .ecw-unit-4').evaluate(e=>e.getBoundingClientRect().top);
  await page.evaluate(()=>scrollBy(0,100));await page.waitForTimeout(100);
  assert.ok(Math.abs(await page.locator('.ecw-story-ai-beat .ecw-unit-4').evaluate(e=>e.getBoundingClientRect().top)-top)<1,'left copy must stay pinned');
  await page.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiState==='form'&&!document.querySelector('.ecw-ai-panel').hidden);
+ const wb=await page.locator('.ecw-create-window').boundingBox(),pb=await page.locator('.ecw-ai-panel').boundingBox();
+ assert.ok(pb.x>wb.x&&pb.y>wb.y&&pb.x+pb.width<wb.x+wb.width+1&&pb.y+pb.height<wb.y+wb.height+1,'AI layer must sit over entire creation window');
+ assert.ok(await page.locator('.ecw-create-window').evaluate(e=>getComputedStyle(e).opacity!=='0'),'underlying window disappeared');
  await shot(page,'1440-form-auto');
  await page.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiState==='generating');await page.waitForTimeout(500);await shot(page,'1440-particles');
  const earlyCanvas=await page.locator('[data-ai-particles]').evaluate(e=>e.toDataURL());await page.waitForTimeout(1100);await shot(page,'1440-particles-dispersed');
@@ -46,12 +50,12 @@ try{
  await page.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiState==='results',{},{timeout:12000});await shot(page,'1440-results-auto');
  await page.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiAuto==='complete',{},{timeout:8000});
  assert.equal(await root.getAttribute('data-ai-applied'),'1');assert.ok(await page.locator('.ecw-ai-panel').isHidden());await page.waitForTimeout(750);await shot(page,'1440-applied');
- for(const id of ['1449:73177','1467:70605']){
-  const layer=page.locator('.ecw-story-visual [data-node-id="'+id+'"] > .ecw-ai-cover-layer');const box=await layer.boundingBox();
-  assert.ok(box.width>20&&box.height>10&&Math.abs(box.width/box.height-1.797)<.02,'thumbnail must use visible native mask '+id);
+ for(const scope of ['.ecw-story-visual>.ecw-region:first-child','.ecw-create-window']){
+  const layer=page.locator(scope+' [data-node-id="1449:73177"] > .ecw-ai-cover-layer');const box=await layer.boundingBox();
+  assert.ok(box.width>20&&box.height>10&&Math.abs(box.width/box.height-1.797)<.02,'thumbnail must use visible native mask '+scope);
   assert.equal(await layer.locator('[data-ai-cover]').getAttribute('data-ai-cover'),'1');
  }
- const header=page.locator('.ecw-story-visual [data-node-id="1449:73023"] > .ecw-ai-cover-layer');
+ const header=page.locator('.ecw-story-visual>.ecw-region:first-child [data-node-id="1449:73023"] > .ecw-ai-cover-layer');
  const hb=await header.boundingBox();assert.ok(hb.width>100&&hb.width<180&&hb.height<100,'head image must not cover entire phone');
  // Once applied, reverse-scroll and re-entry preserve the new cover, no replay.
  await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(100);await arriveAfterApply(page);
@@ -102,6 +106,6 @@ try{
  assert.equal(await nojs.locator('[data-ecw-ai] details').count(),1);await nojs.locator('[data-ecw-ai] summary').click();
  assert.equal(await nojs.locator('.ecw-ai-fallback [data-ai-cover]').count(),3);assert.ok(await nojs.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await nojs.close();
  assert.deepEqual(errors,[]);
- console.log('PASS: pinned copy, laptop fade/callout zoom, automatic full flow, native-mask cover replacement, offscreen/hidden pause, manual takeover, input/style/candidate keyboard, cancel/upload, seven widths, mobile/reduced/no-JS, all24 units and5 original demos.');
+ console.log('PASS: pinned copy, entire creation-window zoom/no purple selection or local magnification, AI overlay with underlying window retained, automatic full flow, native-mask cover replacement, offscreen/hidden pause, manual takeover, keyboard/cancel/upload, seven widths, mobile/reduced/no-JS, all24 units and5 original demos.');
 }finally{await browser.close();}
 async function arriveAfterApply(page){await page.evaluate(()=>{const b=document.querySelector('.ecw-story-ai-beat'),c=b.querySelector('.ecw-unit-4');scrollTo(0,scrollY+b.getBoundingClientRect().top-parseFloat(c.style.getPropertyValue('--ecw-ai-copy-top'))+60);});await page.waitForTimeout(100);}
