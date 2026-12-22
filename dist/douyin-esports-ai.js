@@ -9,7 +9,7 @@
  const compact=matchMedia('(max-width:760px)'),reduced=matchMedia('(prefers-reduced-motion:reduce)'),example=root.dataset.aiPromptExample;
  const forms={form:root.querySelector('[data-ai-form]'),generating:root.querySelector('[data-ai-generating]'),results:root.querySelector('[data-ai-results]')};
  let state='form',selection=0,style=0,quota=5,opened=false,focused=false,started=false,auto=false,manual=false,override=false,applied=false;
- let clock=0,last=null,frame=0,tasks=[],active=false,genStart=0,decoded=false,assetError=false,scene=null,uploadURL=null,layoutPending=false,layoutReady=false;
+ let clock=0,last=null,frame=0,tasks=[],active=false,genStart=0,decoded=false,assetError=false,scene=null,uploadURL=null,layoutPending=false,layoutReady=false,pairReleased=false,stageShift=0;
  root.classList.add('is-enhanced');story.classList.add('is-ai-enhanced');root.dataset.aiAuto='waiting';
  function message(text,error=false){status.textContent=text;status.classList.toggle('is-error',error);}
  function setState(next){
@@ -48,8 +48,18 @@
  function close(){
   opened=false;panel.hidden=true;story.classList.remove('is-ai-open');native?.setAttribute('aria-expanded','false');cursor.style.opacity='0';
   // Closing the AI layer returns to the same enlarged creation window.
-  focus(true);tasks=[];if(state==='generating')setState('form');scheduleLayout();
+  focus(true);tasks=[];if(state==='generating')setState('form');releasePair();scheduleLayout();
   if(manual)native.focus({preventScroll:true});
+ }
+ function releasePair(){
+  if(pairReleased||compact.matches||reduced.matches)return;
+  const pin=parseFloat(copy.style.getPropertyValue('--ecw-ai-copy-top')),over=pin-beat.getBoundingClientRect().top;
+  if(!Number.isFinite(pin)||over<0)return;
+  // End the reading hold exactly where it currently is: no scroll or position
+  // jump. From the next scroll pixel the left sticky unit naturally releases.
+  const space=beat.querySelector('.ecw-ai-scroll-space');
+  space.style.height=Math.min(space.getBoundingClientRect().height,Math.max(0,over))+'px';
+  pairReleased=true;root.dataset.aiPairReleased='true';
  }
  function fastInput(done){
   prompt.value='';count();const letters=Array.from(example);
@@ -107,6 +117,8 @@
  function updateLayout(){
   layoutPending=false;const bar=(parseFloat(getComputedStyle(nav).top)||0)+nav.offsetHeight,unitHeight=copy.getBoundingClientRect().height;
   const pin=Math.max(bar,bar+(innerHeight-bar-unitHeight)/2);copy.style.setProperty('--ecw-ai-copy-top',pin+'px');
+  const desktop=!compact.matches&&!reduced.matches;
+  if(!desktop){root.style.translate='';stageShift=0;}
   // Figma composition: creation 800×986; AI 600×658 at (100,169).
   // Keep a fixed, modest outer size and scale the whole AI design, never reflow it.
   const sr=surface.getBoundingClientRect(),available=Math.max(300,innerHeight-bar-80),width=.92*Math.min(sr.width*.9,available*800/986,520),height=width*986/800;
@@ -118,7 +130,16 @@
    root.style.setProperty('--ecw-create-home-scale',home.width/width);
    root.style.setProperty('--ecw-create-home-clip',(1-(home.height/home.width)/(986/800))*100+'%');
   }
-  const over=pin-beat.getBoundingClientRect().top,box=root.getBoundingClientRect(),desktop=!compact.matches&&!reduced.matches;
+  const over=pin-beat.getBoundingClientRect().top;
+  if(desktop&&over>=-80&&(focused||over>=32||pairReleased)){
+   // The two sticky elements have different heights/containing blocks. Their
+   // native bottom clamps must not make the preview lag behind the left copy.
+   const rawTop=root.getBoundingClientRect().top-stageShift,stagePin=parseFloat(root.style.top)||bar+(innerHeight-bar-surface.getBoundingClientRect().height)/2;
+   const leftShift=copy.getBoundingClientRect().top-pin;
+   stageShift=stagePin+(pairReleased?leftShift:Math.min(0,leftShift))-rawTop;
+   root.style.translate=`0 ${stageShift}px`;
+  }else if(desktop){root.style.translate='';stageShift=0;}
+  const box=root.getBoundingClientRect();
   const visible=box.bottom>bar&&box.top<innerHeight&&!document.hidden;const sceneVisible=visible&&(!desktop||override||over>=-80);
   root.classList.toggle('is-scene-visible',sceneVisible);active=sceneVisible&&(focused||opened||tasks.length>0);
   if(desktop&&!override){focus(layoutReady&&(focused?over>=-80:over>=32));active=sceneVisible&&(focused||opened||tasks.length>0);}

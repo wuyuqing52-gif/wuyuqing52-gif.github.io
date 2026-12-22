@@ -1,4 +1,5 @@
 .ecw-ai-stage{position:relative;min-width:0}.ecw-ai-surface{position:relative}.ecw-story-ai-beat{min-width:0}.ecw-ai-scroll-space{display:none}
+.ecw-story.is-ai-enhanced{overflow-anchor:none}
 .ecw-create-window{position:relative;width:100%;aspect-ratio:800/986}
 .ecw-ai-layer:has(>.ecw-ai-panel[hidden]){display:none}
 .ecw-create-window>.ecw-region{width:100%;height:100%;margin:0}
