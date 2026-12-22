@@ -88,3 +88,7 @@ apply_dual_screen_web_preview(root)
 
 from worldbook_growth_web import apply_worldbook_growth_web
 apply_worldbook_growth_web(root)
+
+# First esports batch; preserve later boards and the complete source edition.
+from douyin_esports_web import apply_douyin_esports_web
+apply_douyin_esports_web(root)
