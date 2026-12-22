@@ -116,7 +116,7 @@
   const pin=Math.max(bar,bar+(innerHeight-bar-unitHeight)/2);copy.style.setProperty('--ecw-ai-copy-top',pin+'px');
   // Figma composition: creation 800×986; AI 600×658 at (100,169).
   // Keep a fixed, modest outer size and scale the whole AI design, never reflow it.
-  const sr=surface.getBoundingClientRect(),available=Math.max(300,innerHeight-bar-80),width=Math.min(sr.width*.9,available*800/986,520),height=width*986/800;
+  const sr=surface.getBoundingClientRect(),available=Math.max(300,innerHeight-bar-80),width=.92*Math.min(sr.width*.9,available*800/986,520),height=width*986/800;
   root.style.setProperty('--ecw-create-width',width+'px');root.style.setProperty('--ecw-create-height',height+'px');root.style.setProperty('--ecw-ai-scale',width/800);
   root.style.setProperty('--ecw-create-overhang',Math.max(0,(height-sr.height)/2)+'px');
   const home=surface.querySelector('.ecw-story-visual>.ecw-region:first-child [data-node-id="1449:72933"]')?.getBoundingClientRect();
