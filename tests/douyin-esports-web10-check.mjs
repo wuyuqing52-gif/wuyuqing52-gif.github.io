@@ -14,7 +14,7 @@ try{
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
  assert.equal(await page.locator('.ecw-unit').count(),24);assert.equal(await page.locator('.ecw-nav a').count(),6);
  assert.equal(await page.locator('[data-esports]').count(),5);assert.equal(await page.locator('[data-ec-zoom]').count(),0);
- const values=[['24','1466:68514','20.4'],['24','1466:68517','112万'],['24','1466:68519','20万'],['24','1466:68522','4.9次'],['25','1451:77643','118'],['25','1451:77648','351'],['25','1451:77653','16'],['25','1451:77657','329.5'],['25','1451:77661','672.4'],['25','1451:77665','+132.4']];
+ const values=[['24','1466:68514','20.4'],['24','1466:68517','112万'],['24','1466:68519','20万'],['24','1466:68522','4.9次'],['25','1451:77657','329.5'],['25','1451:77661','672.4'],['25','1451:77665','+132.4']];
  for(const width of [320,390,760,1024,1147,1440,1920]){
   await page.setViewportSize({width,height:1000});
   for(const number of ['23','24','25']){
@@ -45,11 +45,11 @@ try{
   await page.evaluate(([selector,edge])=>{const r=document.querySelector(selector).getBoundingClientRect();scrollTo(0,scrollY+(edge==='top'?r.top:r.bottom)-180);},[selector,edge]);
   await page.screenshot({path:out+'/1440-'+name+'-gradient.png'});
  }
- assert.equal(await page.locator('.ecw-scale-metrics').count(),2);
+ assert.equal(await page.locator('.ecw-scale-metrics').count(),1);
  for(const options of [{javaScriptEnabled:false},{reducedMotion:'reduce'}]){
   const fallback=await load(options);await fallback.setViewportSize({width:390,height:1000});
   for(const number of ['23','24','25']){const figure=fallback.locator('#es-page-'+number);await figure.scrollIntoViewIfNeeded();assert.ok(await figure.evaluate(e=>e.getBoundingClientRect().height>100));assert.ok(await fallback.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
-  assert.equal(await fallback.locator('#es-page-25 .ecw-scale-metrics .ecw-scale-metric').count(),6);await fallback.close();
+  assert.equal(await fallback.locator('#es-page-25 .ecw-scale-metrics .ecw-scale-metric').count(),3);await fallback.close();
  }
  assert.deepEqual(errors,[]);
  console.log('PASS: all 24 units (02–25), two edge-only gradient bands with transparent interiors, seven widths, exact original metrics, advancement copy spacing, six native scale units, no-JS/reduced motion.');

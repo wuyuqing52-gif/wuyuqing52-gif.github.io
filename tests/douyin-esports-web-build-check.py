@@ -33,7 +33,8 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert page.count('class="ecw-history-step"') == 3
         assert page.count('class="ecw-scale-content"') == 1
         assert page.count('class="ecw-scale-metric is-card"') == 0
-        assert page.count('class="ecw-scale-metric is-open"') == 6
+        assert page.count('class="ecw-scale-metric is-open"') == 3
+        assert 'class="ecw-scale-subtitle"' not in page
         assert 'data-ecw-demo-home="duel"' in page and 'data-ecw-demo-home="group"' in page
         assert page.count('class="ecw-band ecw-band-discussion"') == 1
         assert page.count('class="ecw-band ecw-band-impact"') == 1

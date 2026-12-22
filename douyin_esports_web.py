@@ -248,11 +248,10 @@ def scale_metrics(slide):
         original = slide['html'][node.start:node.end]
         return original.replace('class="', 'class="ecw-scale-'+kind+' ', 1)
     cards = []
-    for i,(ids,x,y,label) in enumerate(SCALE_METRICS):
-        card = i < 3
-        title,value,unit = ids[2:] if card else ids[1:]
+    for ids,x,y,label in SCALE_METRICS[3:]:
+        title,value,unit = ids[1:]
         cards.append('<section class="ecw-scale-metric is-open" aria-label="'+escape(label)+'">'+reuse(title,'label')+'<div class="ecw-scale-value-line">'+reuse(value,'value')+reuse(unit,'unit')+'</div></section>')
-    return '<div class="ecw-scale-content"><div class="ecw-scale-metrics">'+''.join(cards[:3])+'</div><h3 class="ecw-scale-subtitle">'+words(slide,'1451:77667')+'</h3><div class="ecw-scale-metrics">'+''.join(cards[3:])+'</div></div>'
+    return '<div class="ecw-scale-content"><div class="ecw-scale-metrics">'+''.join(cards)+'</div></div>'
 
 
 def story_copy(slide,index):
