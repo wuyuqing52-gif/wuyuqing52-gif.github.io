@@ -69,6 +69,13 @@ def body(slide, selected=None):
         node_id = node.attrs.get('data-node-id', '')
         if node_id == '1467:70324':
             return ''
+        if node_id == '1466:68514' and (selected is None or node_id in selected):
+            unit = find(slide, '1466:68515')
+            # Preserve both original text nodes/paints, but let actual font
+            # metrics determine the unit position rather than fixed PPT x.
+            return '<div class="ecw-impact-count">'+source[node.start:node.end]+source[unit.start:unit.end]+'</div>'
+        if node_id == '1466:68515' and (selected is None or '1466:68514' in selected):
+            return ''
         if name.startswith(('页眉 /', '页脚 /')) or node_id in REMOVED or (node.text or '').startswith('››› 游戏赛事 /'):
             return ''
         if selected is not None and (node_id in selected or node.attrs.get('data-figma-slot') in selected):
