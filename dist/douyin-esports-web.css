@@ -208,9 +208,9 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-scale-metric .ecw-scale-value{position:static;width:auto;height:auto;margin:0;font:700 clamp(44px,4.2vw,64px)/1.1 'Douyin Number',sans-serif;flex:none;font-variant-numeric:lining-nums tabular-nums;color:transparent;background-clip:text;-webkit-background-clip:text}
 .ecw-scale-metric .ecw-scale-unit{position:static;width:auto;height:auto;margin:0;font:600 clamp(20px,2vw,28px)/1.1 'PingFang SC',sans-serif;flex:none;color:#f6cad7}
 .ecw-scale-metric.is-open{min-height:164px;padding:18px 16px;gap:20px}
-.ecw-scale-metric.is-open+.ecw-scale-metric.is-open{border-left:1px solid #a69bdf26}
+.ecw-scale-metric.is-open+.ecw-scale-metric.is-open::before{content:"";position:absolute;left:-13px;top:50%;width:2px;height:197px;max-height:100%;transform:translateY(-50%);pointer-events:none;background:linear-gradient(to bottom in oklab,#bba8f900 0%,#e3d6ff85 50%,#bba8f900 100%)}
 .ecw-scale-content .ecw-scale-subtitle{margin:52px 0 26px;font-size:clamp(20px,1.8vw,28px)}
-@media(max-width:760px){.ecw-scale-content .ecw-scale-metrics{grid-template-columns:1fr;gap:20px}.ecw-scale-metric{min-height:174px;padding:24px 20px;gap:18px}.ecw-scale-metric.is-open{min-height:140px}.ecw-scale-metric.is-open+.ecw-scale-metric.is-open{border-left:0;border-top:1px solid #a69bdf26}.ecw-scale-content .ecw-scale-subtitle{margin-top:40px}}
+@media(max-width:760px){.ecw-scale-content .ecw-scale-metrics{grid-template-columns:1fr;gap:20px}.ecw-scale-metric{min-height:174px;padding:24px 20px;gap:18px}.ecw-scale-metric.is-open{min-height:140px}.ecw-scale-metric.is-open+.ecw-scale-metric.is-open::before{left:0;top:-11px;width:100%;height:2px;max-height:none;transform:none;background:linear-gradient(to right in oklab,#bba8f900 0%,#e3d6ff85 50%,#bba8f900 100%)}.ecw-scale-content .ecw-scale-subtitle{margin-top:40px}}
 .ecw-unit-23 .ec-canvas [data-name="重点"]{transition:filter .25s}
 .ecw-unit-23 .ec-canvas [data-name="重点"]:hover{filter:brightness(1.08)}
 /* Exact original inside stroke: three gradient stops, 1.5px, 28px corners. */
