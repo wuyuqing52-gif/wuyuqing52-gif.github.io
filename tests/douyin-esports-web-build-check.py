@@ -46,6 +46,8 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert page.count('data-ecw-ai data-ai-prompt-example=') == 1
         assert page.count('class="ecw-ai-panel"') == 1
         assert page.count('class="ecw-create-window"') == 1
+        assert 'class="ecw-ai-controls"' not in page
+        assert 'data-ai-experience' not in page and 'data-ai-replay' not in page and 'data-ai-applied-status' not in page
         assert 'class="ecw-story-callout"' not in page and 'class="ecw-story-focus"' not in page
         assert page.count('data-ai-choice="') == 3
         assert page.count('/douyin-esports-ai.css?') == 1

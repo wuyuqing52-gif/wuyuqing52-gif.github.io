@@ -15,7 +15,7 @@ def art(index=0):
 def component():
     choices = ''.join(f'<button type="button" class="ecw-ai-choice" role="radio" aria-checked="{str(i==0).lower()}" data-ai-choice="{i}" aria-label="{name}">{art(i)}<span>{name}</span></button>' for i,(name,_) in enumerate(COVERS))
     styles = ''.join(f'<button type="button" class="ecw-ai-style" role="radio" aria-checked="{str(i==0).lower()}" data-ai-style="{i}">{label}</button>' for i,label in enumerate(['赛博竞技','热血对决','简约质感']))
-    return f'''<section class="ecw-ai-panel" role="dialog" aria-modal="false" aria-label="获取 AI 头图，本地交互演示" data-ai-state="form" hidden>
+    return f'''<section class="ecw-ai-panel" role="dialog" aria-modal="false" aria-label="获取 AI 头图，本地交互演示" aria-description="本地交互演示 · 不调用真实 AI 服务" data-ai-state="form" hidden>
 <img class="ecw-ai-glow" src="{ASSETS}f53efc400b1c295b.svg" alt="" aria-hidden="true">
 <header class="ecw-ai-titlebar"><strong>获取 AI 头图</strong><button type="button" class="ecw-ai-close" data-ai-close aria-label="关闭 AI 头图弹窗"><img src="{ASSETS}5325a9c8259ac589.svg" alt=""></button></header>
 <div class="ecw-ai-main"><div class="ecw-ai-heading"><img src="{ASSETS}a6d3e49ca3f827cd.svg" alt=""><h3 data-ai-heading>为你的比赛绘制专属头图</h3></div>
@@ -33,4 +33,4 @@ def component():
 def stage(visual):
     fallback=''.join(art(i) for i in range(3))
     cursor='<svg viewBox="0 0 23 27" aria-hidden="true"><path d="M2 2L20 15L12 16L16 24L12 26L8 17L2 22Z" fill="white" stroke="#292833" stroke-linejoin="round" stroke-width="1.5"/></svg>'
-    return '<div class="ecw-ai-stage" data-ecw-ai data-ai-prompt-example="'+escape(PROMPT,quote=True)+'"><div class="ecw-ai-surface">'+visual+'<div class="ecw-ai-layer">'+component()+'</div><span class="ecw-ai-cursor" aria-hidden="true">'+cursor+'</span></div><div class="ecw-ai-controls"><p>本地交互演示 · 不调用真实 AI 服务</p><button type="button" data-ai-experience>体验 AI 头图生成</button><button type="button" data-ai-replay>重播完整演示</button><span data-ai-applied-status role="status" aria-live="polite"></span></div><noscript><details><summary>查看三张 AI 头图原稿</summary><p>开启 JavaScript 可体验生成与应用。</p><div class="ecw-ai-fallback">'+fallback+'</div></details></noscript></div>'
+    return '<div class="ecw-ai-stage" data-ecw-ai data-ai-prompt-example="'+escape(PROMPT,quote=True)+'"><div class="ecw-ai-surface">'+visual+'<div class="ecw-ai-layer">'+component()+'</div><span class="ecw-ai-cursor" aria-hidden="true">'+cursor+'</span></div><noscript><details><summary>查看三张 AI 头图原稿</summary><p>开启 JavaScript 可体验生成与应用。</p><div class="ecw-ai-fallback">'+fallback+'</div></details></noscript></div>'

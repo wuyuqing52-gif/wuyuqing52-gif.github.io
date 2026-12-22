@@ -1,8 +1,8 @@
 import {chromium} from '/Users/bytedance/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-const out='/Users/bytedance/Documents/ChatGPT/2026/output/esports-web13';
-const url='http://127.0.0.1:4190/work/douyin-esports.html?preview=web13&admin_preview=1';
+const out='/Users/bytedance/Documents/ChatGPT/2026/output/esports-web15';
+const url='http://127.0.0.1:4190/work/douyin-esports.html?preview=web15&admin_preview=1';
 const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 await mkdir(out,{recursive:true});
 const errors=[];
@@ -25,7 +25,7 @@ async function shot(page,name){await page.screenshot({path:out+'/'+name+'.png'})
 try{
  const page=await load(),root=page.locator('[data-ecw-ai]');
  assert.equal(await page.locator('.ecw-unit').count(),24);assert.equal(await page.locator('[data-esports]').count(),5);assert.equal(await root.count(),1);
- assert.equal(await page.locator('.ecw-story-focus,.ecw-story-callout').count(),0);
+ assert.equal(await page.locator('.ecw-story-focus,.ecw-story-callout,.ecw-ai-controls,[data-ai-experience],[data-ai-replay],[data-ai-applied-status]').count(),0);
  await arrive(page);await page.waitForTimeout(500);await shot(page,'1440-focus');
  const top=await page.locator('.ecw-story-ai-beat .ecw-unit-4').evaluate(e=>e.getBoundingClientRect().top);
  await page.evaluate(()=>scrollBy(0,100));await page.waitForTimeout(100);
@@ -65,7 +65,7 @@ try{
  await page.close();
 
  const manual=await load({reducedMotion:'reduce'}),mr=manual.locator('[data-ecw-ai]');
- await manual.locator('[data-ai-experience]').click();await manual.locator('[data-ai-submit]').click();
+ await manual.locator('[data-ai-native-open]').click();await manual.locator('[data-ai-submit]').click();
  assert.match(await manual.locator('[data-ai-status]').textContent(),/请先描述/);
  await manual.locator('[data-ai-example]').click();assert.ok((await manual.locator('[data-ai-prompt]').inputValue()).length>40);
  await manual.locator('[data-ai-style="1"]').focus();await manual.keyboard.press('ArrowRight');
@@ -78,7 +78,7 @@ try{
  await manual.locator('[data-ai-submit]').click();await manual.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiState==='results');
  await manual.locator('[data-ai-choice="2"]').click();assert.equal(await mr.getAttribute('data-ai-selection'),'2');
  await manual.locator('[data-ai-submit]').click();assert.equal(await mr.getAttribute('data-ai-applied'),'2');
- await manual.locator('[data-ai-experience]').click();await manual.keyboard.press('Escape');assert.ok(await manual.locator('.ecw-ai-panel').isHidden());
+ await manual.locator('[data-ai-native-open]').click();await manual.keyboard.press('Escape');assert.ok(await manual.locator('.ecw-ai-panel').isHidden());
  assert.equal(await manual.locator('[data-ai-prompt]').inputValue(),await mr.getAttribute('data-ai-prompt-example'));
  await manual.close();
 
@@ -93,7 +93,7 @@ try{
  for(const width of [320,390,760,1006,1024,1440,1920]){
   const p=await load({viewport:{width,height:1000}});
   if(width>760){await arrive(p);await p.waitForFunction(()=>!document.querySelector('.ecw-ai-panel').hidden);await p.locator('[data-ai-prompt]').click();}
-  else await p.locator('[data-ai-experience]').click();
+  else await p.locator('[data-ai-native-open]').click();
   await p.locator('[data-ai-example]').click();
   await p.waitForTimeout(1200);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);
   const rect=await p.locator('.ecw-ai-panel').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width+1,'panel clipped '+width);

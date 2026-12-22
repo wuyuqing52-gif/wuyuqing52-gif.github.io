@@ -1,7 +1,7 @@
 import {chromium} from '/Users/bytedance/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-const out='/Users/bytedance/Documents/ChatGPT/2026/output/esports-web14';
+const out='/Users/bytedance/Documents/ChatGPT/2026/output/esports-web15';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try{
@@ -9,7 +9,7 @@ try{
   const p=await browser.newPage({viewport:{width,height:846}}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('https://redbook-admin.**',r=>r.abort());
-  await p.goto('http://127.0.0.1:4190/work/douyin-esports.html?preview=web14&admin_preview=1');
+  await p.goto('http://127.0.0.1:4190/work/douyin-esports.html?preview=web15&admin_preview=1');
   await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});
   await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('[data-ecw-ai] img[src]')].map(i=>i.decode()));});
   await p.waitForTimeout(100);
@@ -42,7 +42,7 @@ try{
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await p.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiAuto==='complete');
   assert.equal(await p.locator('[data-ecw-ai]').getAttribute('data-ai-applied'),'1');
-  assert.equal(await p.locator('.ecw-story-focus,.ecw-story-callout').count(),0);
+  assert.equal(await p.locator('.ecw-story-focus,.ecw-story-callout,.ecw-ai-controls,[data-ai-experience],[data-ai-replay],[data-ai-applied-status]').count(),0);
   assert.deepEqual(errors,[]);await p.close();
  }
  console.log('PASS: another8% shared scale reduction, weak12% neutral card/header borders, Figma 800×986 creation / 600×658 AI at (100,169), all local image decodes, smooth transform-only zoom and constant stage geometry, two common viewport widths, generation/application.');

@@ -59,7 +59,7 @@
  }
  function generate(){
   if(!prompt.value.trim()){message('请先描述你想要的画面',true);return;}
-  if(quota<=0){message('演示额度已用完，可点击「重播完整演示」重置。',true);return;}
+  if(quota<=0){message('本次演示额度已用完，请刷新页面后重新体验。',true);return;}
   message('');genStart=clock;setState('generating');scene?.draw(0);wake();
  }
  function finish(){
@@ -83,18 +83,11 @@
    layer.append(source.cloneNode(true));target.append(layer);target.dataset.aiApplied=String(selection);
   });
   applied=true;root.dataset.aiApplied=String(selection);root.dataset.aiAppliedTargets=String(targets.size);root.dataset.aiAuto=manual?'manual':'complete';
-  close();root.querySelector('[data-ai-applied-status]').textContent=`已使用 ${name} · 预览头图已更新`;
+  native.setAttribute('aria-label',`获取 AI 头图，已应用 ${name}`);close();
  }
  function startAuto(){
   started=true;auto=true;manual=false;override=false;root.dataset.aiAuto='running';focus(true);setState('form');
   later(950,()=>clickDemo(native,()=>fastInput(()=>clickDemo(styles[1],()=>clickDemo(styles[0],()=>clickDemo(submit))))));
- }
- function reset(){
-  tasks=[];auto=false;manual=false;applied=false;override=false;started=false;quota=5;prompt.value='';count();setStyle(0);setChoice(0);setState('form');message('');
-  story.querySelectorAll('.ecw-ai-cover-layer').forEach(e=>e.remove());story.querySelectorAll('[data-ai-applied]').forEach(e=>delete e.dataset.aiApplied);
-  delete root.dataset.aiApplied;root.querySelector('[data-ai-applied-status]').textContent='';
-  if(compact.matches||reduced.matches){manual=true;override=true;open();root.dataset.aiAuto='manual';}else{close();startAuto();}
-  updateLayout();
  }
  function tick(now){
   frame=0;if(!active){last=null;return;}
@@ -118,7 +111,6 @@
   // Keep a fixed, modest outer size and scale the whole AI design, never reflow it.
   const sr=surface.getBoundingClientRect(),available=Math.max(300,innerHeight-bar-80),width=.92*Math.min(sr.width*.9,available*800/986,520),height=width*986/800;
   root.style.setProperty('--ecw-create-width',width+'px');root.style.setProperty('--ecw-create-height',height+'px');root.style.setProperty('--ecw-ai-scale',width/800);
-  root.style.setProperty('--ecw-create-overhang',Math.max(0,(height-sr.height)/2)+'px');
   const home=surface.querySelector('.ecw-story-visual>.ecw-region:first-child [data-node-id="1449:72933"]')?.getBoundingClientRect();
   if(home?.width){
    root.style.setProperty('--ecw-create-home-x',(home.left-sr.left-(sr.width-width)/2)+'px');
@@ -132,13 +124,12 @@
   if(desktop&&!override){focus(layoutReady&&(focused?over>=-80:over>=32));active=sceneVisible&&(focused||opened||tasks.length>0);}
   if(layoutReady&&desktop&&visible&&over>=48&&!started&&!manual&&box.width>=460&&innerHeight>=760){startAuto();active=true;}
   if(native&&createWindow){const target=createWindow.querySelector('[data-node-id="1449:73330"]'),r=target?.getBoundingClientRect(),c=createWindow.getBoundingClientRect();if(r&&c.width){native.style.cssText=`left:${(r.left-c.left)/c.width*100}%;top:${(r.top-c.top)/c.height*100}%;width:${r.width/c.width*100}%;height:${r.height/c.height*100}%`;}}
-  root.querySelector('[data-ai-replay]').textContent=compact.matches||reduced.matches?'重新体验':'重播完整演示';
   if(!active){cancelAnimationFrame(frame);frame=0;last=null;}else wake();
  }
  function scheduleLayout(){if(!layoutPending){layoutPending=true;requestAnimationFrame(updateLayout);}}
  root.addEventListener('pointerdown',event=>{if(event.isTrusted&&event.target.closest('button,input,textarea,label'))takeover();},{capture:true,passive:true});
  root.addEventListener('keydown',event=>{if(event.isTrusted)takeover();if(event.key==='Escape'&&opened){event.preventDefault();close();}},{capture:true});
- native?.addEventListener('click',()=>open());root.querySelector('[data-ai-experience]').addEventListener('click',()=>{takeover();override=true;open();updateLayout();});root.querySelector('[data-ai-replay]').addEventListener('click',reset);
+ native?.addEventListener('click',()=>{open();updateLayout();});
  root.querySelector('[data-ai-close]').addEventListener('click',()=>{takeover();close();});prompt.addEventListener('input',count);
  root.querySelector('[data-ai-example]').addEventListener('click',()=>{takeover();fastInput();updateLayout();});
  styles.forEach((button,i)=>button.addEventListener('click',()=>setStyle(i)));choices.forEach((button,i)=>button.addEventListener('click',()=>setChoice(i)));
