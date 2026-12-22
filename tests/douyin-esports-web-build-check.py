@@ -9,6 +9,12 @@ import sys
 import tempfile
 
 source = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(source))
+from edition3_gallery import ESPORTS_TAGS, selected_projects
+
+assert ESPORTS_TAGS == ('C端设计', '复杂流程')
+assert selected_projects(json.loads((source/'content.json').read_text()))['douyin-esports']['tags'] == list(ESPORTS_TAGS)
+tags_html = ''.join('<li>'+tag+'</li>' for tag in ESPORTS_TAGS)
 main = lambda page: re.search(r'<main\b.*?</main>',page,re.S)[0]
 figure = lambda page,number: re.search(r'<figure\b[^>]*id="es-page-'+number+r'".*?</figure>',page,re.S)[0]
 with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
@@ -22,6 +28,12 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         subprocess.run([sys.executable,'-B','build.py'],cwd=root,check=True)
         page = (root/'dist/work/douyin-esports.html').read_text()
         original = (root/'dist/work/douyin-esports-slides.html').read_text()
+        homepage = (root/'dist/index.html').read_text()
+        assert '<p>CASE STUDY / '+' · '.join(ESPORTS_TAGS)+'</p>' in page
+        assert '<ul class="case-tags" aria-label="项目关键词">'+tags_html+'</ul>' in original
+        assert '<ul class="project-tags" id="tags-douyin-esports" aria-label="项目关键词">'+tags_html+'</ul>' in homepage
+        esports_card = re.search(r'<article class="project" id="project-douyin-esports">.*?</article>',homepage,re.S)[0]
+        assert '<div class="folder-tab">'+ESPORTS_TAGS[0]+'</div>' in esports_card
         assert page.count('class="ecw-unit ecw-unit-') == 24
         assert page.count('template data-ecw-original') == 24
         assert page.count('class="ec-figure ') == 24 and page.count('class="ec-figure"') == 0
