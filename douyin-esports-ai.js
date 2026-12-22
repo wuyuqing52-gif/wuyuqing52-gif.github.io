@@ -9,7 +9,7 @@
  const compact=matchMedia('(max-width:760px)'),reduced=matchMedia('(prefers-reduced-motion:reduce)'),example=root.dataset.aiPromptExample;
  const forms={form:root.querySelector('[data-ai-form]'),generating:root.querySelector('[data-ai-generating]'),results:root.querySelector('[data-ai-results]')};
  let state='form',selection=0,style=0,quota=5,opened=false,focused=false,started=false,auto=false,manual=false,override=false,applied=false;
- let clock=0,last=null,frame=0,tasks=[],active=false,genStart=0,decoded=false,assetError=false,scene=null,uploadURL=null,layoutPending=false;
+ let clock=0,last=null,frame=0,tasks=[],active=false,genStart=0,decoded=false,assetError=false,scene=null,uploadURL=null,layoutPending=false,layoutReady=false;
  root.classList.add('is-enhanced');story.classList.add('is-ai-enhanced');root.dataset.aiAuto='waiting';
  function message(text,error=false){status.textContent=text;status.classList.toggle('is-error',error);}
  function setState(next){
@@ -33,8 +33,9 @@
   if(!el)return;
   if(main.contains(el)){
    const r=el.getBoundingClientRect(),m=main.getBoundingClientRect();
-   if(r.bottom>m.bottom-12)main.scrollTop+=r.bottom-m.bottom+12;
-   else if(r.top<m.top+12)main.scrollTop+=r.top-m.top-12;
+   const scale=m.height/main.clientHeight||1;
+   if(r.bottom>m.bottom-12)main.scrollTop+=(r.bottom-m.bottom+12)/scale;
+   else if(r.top<m.top+12)main.scrollTop+=(r.top-m.top-12)/scale;
   }
   const r=el.getBoundingClientRect(),box=surface.getBoundingClientRect();cursor.style.opacity='1';cursor.style.transform=`translate(${r.left-box.left+r.width*.55}px,${r.top-box.top+r.height*.5}px)`;
   el.classList.add('is-demo-hover');
@@ -113,14 +114,23 @@
  function updateLayout(){
   layoutPending=false;const bar=(parseFloat(getComputedStyle(nav).top)||0)+nav.offsetHeight,unitHeight=copy.getBoundingClientRect().height;
   const pin=Math.max(bar,bar+(innerHeight-bar-unitHeight)/2);copy.style.setProperty('--ecw-ai-copy-top',pin+'px');
-  const available=Math.max(300,innerHeight-bar-44),width=Math.min(root.getBoundingClientRect().width,available*497.827148/560.72,740);
-  root.style.setProperty('--ecw-create-width',width+'px');root.style.setProperty('--ecw-create-height',width*560.72/497.827148+'px');
-  root.style.setProperty('--ecw-create-overhang',Math.max(0,(width*560.72/497.827148-surface.getBoundingClientRect().height)/2)+'px');
+  // Figma composition: creation 800×986; AI 600×658 at (100,169).
+  // Keep a fixed, modest outer size and scale the whole AI design, never reflow it.
+  const sr=surface.getBoundingClientRect(),available=Math.max(300,innerHeight-bar-80),width=Math.min(sr.width*.9,available*800/986,520),height=width*986/800;
+  root.style.setProperty('--ecw-create-width',width+'px');root.style.setProperty('--ecw-create-height',height+'px');root.style.setProperty('--ecw-ai-scale',width/800);
+  root.style.setProperty('--ecw-create-overhang',Math.max(0,(height-sr.height)/2)+'px');
+  const home=surface.querySelector('.ecw-story-visual>.ecw-region:first-child [data-node-id="1449:72933"]')?.getBoundingClientRect();
+  if(home?.width){
+   root.style.setProperty('--ecw-create-home-x',(home.left-sr.left-(sr.width-width)/2)+'px');
+   root.style.setProperty('--ecw-create-home-y',(home.top-sr.top-(sr.height-height)/2)+'px');
+   root.style.setProperty('--ecw-create-home-scale',home.width/width);
+   root.style.setProperty('--ecw-create-home-clip',(1-(home.height/home.width)/(986/800))*100+'%');
+  }
   const over=pin-beat.getBoundingClientRect().top,box=root.getBoundingClientRect(),desktop=!compact.matches&&!reduced.matches;
   const visible=box.bottom>bar&&box.top<innerHeight&&!document.hidden;const sceneVisible=visible&&(!desktop||override||over>=-80);
   root.classList.toggle('is-scene-visible',sceneVisible);active=sceneVisible&&(focused||opened||tasks.length>0);
-  if(desktop&&!override){focus(over>=32);active=sceneVisible&&(focused||opened||tasks.length>0);}
-  if(desktop&&visible&&over>=48&&!started&&!manual&&box.width>=460&&innerHeight>=760){startAuto();active=true;}
+  if(desktop&&!override){focus(layoutReady&&(focused?over>=-80:over>=32));active=sceneVisible&&(focused||opened||tasks.length>0);}
+  if(layoutReady&&desktop&&visible&&over>=48&&!started&&!manual&&box.width>=460&&innerHeight>=760){startAuto();active=true;}
   if(native&&createWindow){const target=createWindow.querySelector('[data-node-id="1449:73330"]'),r=target?.getBoundingClientRect(),c=createWindow.getBoundingClientRect();if(r&&c.width){native.style.cssText=`left:${(r.left-c.left)/c.width*100}%;top:${(r.top-c.top)/c.height*100}%;width:${r.width/c.width*100}%;height:${r.height/c.height*100}%`;}}
   root.querySelector('[data-ai-replay]').textContent=compact.matches||reduced.matches?'重新体验':'重播完整演示';
   if(!active){cancelAnimationFrame(frame);frame=0;last=null;}else wake();
@@ -138,6 +148,7 @@
  root.querySelector('[data-ai-reference]').addEventListener('change',event=>{const file=event.target.files[0];if(!file)return;takeover();if(file.size>10*1024*1024||!(/image\/(jpeg|png|webp)/.test(file.type)||/\.(jpe?g|png|webp)$/i.test(file.name))){message('请选择不超过 10MB 的 JPG / PNG / WEBP 静态图。',true);event.target.value='';return;}if(uploadURL)URL.revokeObjectURL(uploadURL);uploadURL=URL.createObjectURL(file);const img=root.querySelector('[data-ai-reference-preview]');img.src=uploadURL;img.hidden=false;root.querySelector('[data-ai-reference-label]').textContent=file.name+' · 仅本地预览';message('');});
  Promise.all(choices.map(button=>button.querySelector('img').decode())).then(()=>{decoded=true;wake();}).catch(()=>{assetError=true;wake();});
  document.fonts.ready.then(()=>{if(window.EsportsTitleParticles){scene=EsportsTitleParticles.create(root.querySelector('[data-ai-particles]'));scene.setTitle('大仙杯赏金挑战赛');scene.draw(0);}});
+ Promise.all([document.fonts.ready,...root.querySelectorAll('.ecw-story-visual img')].map(value=>value instanceof HTMLImageElement?value.decode().catch(()=>{}):value)).then(()=>{layoutReady=true;root.dataset.aiLayoutReady='true';scheduleLayout();});
  addEventListener('scroll',scheduleLayout,{passive:true});addEventListener('resize',scheduleLayout);document.addEventListener('visibilitychange',scheduleLayout);compact.addEventListener('change',()=>{if(compact.matches){takeover();}scheduleLayout();});reduced.addEventListener('change',()=>{if(reduced.matches){takeover();}scheduleLayout();});
  new ResizeObserver(scheduleLayout).observe(surface);new IntersectionObserver(scheduleLayout,{threshold:[0,.05]}).observe(root);
  setStyle(0);setChoice(0);setState('form');updateLayout();

@@ -243,7 +243,7 @@ def story_copy(slide,index):
 def story_visual(slides):
     from douyin_esports_ai import stage
     device = region(slides[3],['1449:72883'],(798,250,1055,665),'固定直播伴侣笔记本')
-    window = region(slides[3],['1449:72933'],(1076.390625,326.875,497.827148,560.72),'完整创建比赛弹窗','ecw-create-native')
+    window = region(slides[3],['1449:72933'],(1076.390625,326.875,497.827148,613.57296),'完整创建比赛弹窗','ecw-create-native')
     visual = '<div class="ecw-story-visual">'+device+'<div class="ecw-create-window" aria-label="创建比赛，原弹窗整体放大">'+window+'<button type="button" class="ecw-ai-native-open" data-ai-native-open aria-label="获取 AI 头图" aria-expanded="false"></button></div></div>'
     return '<div class="ecw-story-rail">'+stage(visual)+'</div>'
 

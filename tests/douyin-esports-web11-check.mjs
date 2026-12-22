@@ -1,8 +1,8 @@
 import {chromium} from '/Users/bytedance/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-const out='/Users/bytedance/Documents/ChatGPT/2026/output/esports-web12';
-const url='http://127.0.0.1:4190/work/douyin-esports.html?preview=web12&admin_preview=1';
+const out='/Users/bytedance/Documents/ChatGPT/2026/output/esports-web13';
+const url='http://127.0.0.1:4190/work/douyin-esports.html?preview=web13&admin_preview=1';
 const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 await mkdir(out,{recursive:true});
 const errors=[];
@@ -32,6 +32,8 @@ try{
  assert.ok(Math.abs(await page.locator('.ecw-story-ai-beat .ecw-unit-4').evaluate(e=>e.getBoundingClientRect().top)-top)<1,'left copy must stay pinned');
  await page.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiState==='form'&&!document.querySelector('.ecw-ai-panel').hidden);
  const wb=await page.locator('.ecw-create-window').boundingBox(),pb=await page.locator('.ecw-ai-panel').boundingBox();
+ assert.ok(wb.width<=521&&Math.abs(wb.width/wb.height-800/986)<.002,'modest creation size and Figma ratio');
+ assert.ok(Math.abs(pb.width/wb.width-.75)<.005&&Math.abs(pb.width/pb.height-600/658)<.002,'AI must share the exact Figma scale');
  assert.ok(pb.x>wb.x&&pb.y>wb.y&&pb.x+pb.width<wb.x+wb.width+1&&pb.y+pb.height<wb.y+wb.height+1,'AI layer must sit over entire creation window');
  assert.ok(await page.locator('.ecw-create-window').evaluate(e=>getComputedStyle(e).opacity!=='0'),'underlying window disappeared');
  await shot(page,'1440-form-auto');
