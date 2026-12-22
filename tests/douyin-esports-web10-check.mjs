@@ -25,7 +25,7 @@ try{
    if(width===1440||width===390)await figure.locator('..').screenshot({path:out+'/'+width+'-'+number+'.png'});
   }
   for(const [number,id,value] of values){
-   const scope=width>760?'#es-page-'+number+' > .ec-canvas':'#es-page-'+number+' .ecw-mobile';
+   const scope=number==='25'?'#es-page-25 .ecw-scale-content':width>760?'#es-page-'+number+' > .ec-canvas':'#es-page-'+number+' .ecw-mobile';
    assert.equal(await page.locator(scope+' [data-node-id="'+id+'"]').textContent(),value,'changed metric '+id);
   }
   for(const band of await page.locator('.ecw-band').all()){
@@ -49,7 +49,7 @@ try{
  for(const options of [{javaScriptEnabled:false},{reducedMotion:'reduce'}]){
   const fallback=await load(options);await fallback.setViewportSize({width:390,height:1000});
   for(const number of ['23','24','25']){const figure=fallback.locator('#es-page-'+number);await figure.scrollIntoViewIfNeeded();assert.ok(await figure.evaluate(e=>e.getBoundingClientRect().height>100));assert.ok(await fallback.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
-  assert.equal(await fallback.locator('#es-page-25 .ecw-scale-metrics .ecw-region').count(),6);await fallback.close();
+  assert.equal(await fallback.locator('#es-page-25 .ecw-scale-metrics .ecw-scale-metric').count(),6);await fallback.close();
  }
  assert.deepEqual(errors,[]);
  console.log('PASS: all 24 units (02–25), two edge-only gradient bands with transparent interiors, seven widths, exact original metrics, advancement copy spacing, six native scale units, no-JS/reduced motion.');

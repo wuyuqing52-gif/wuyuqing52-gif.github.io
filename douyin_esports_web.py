@@ -226,12 +226,33 @@ def mobile(slide, index):
         metrics = '<div class="ecw-impact-metrics">'+''.join(region(slide,[value,label],(x,752,240,157),words(slide,label)+' '+words(slide,value)) for value,label,x in [('1466:68517','1466:68518',90),('1466:68519','1466:68520',410),('1466:68522','1466:68523',720)])+'</div>'
         return number+copy+phone+detail+metrics
     if index == 23:
-        groups = ['<div class="ecw-scale-metrics">'+''.join(region(slide,ids,(x,y,528,238 if y==308 else 220),label) for ids,x,y,label in metrics)+'</div>' for metrics in [SCALE_METRICS[:3],SCALE_METRICS[3:]]]
-        return groups[0]+'<h3 class="ecw-scale-subtitle">'+words(slide,'1451:77667')+'</h3>'+groups[1]
+        # A single responsive group is rendered outside the scaled PPT canvas.
+        return ''
     card = '<div class="ecw-rating-demo" data-ecw-demo-home="rating"><img src="/demos/esports/assets/card0.png" alt="选手评分卡原稿"></div>'
     photo = '<p class="ecw-pan-hint">横向滑动查看头像细节</p><div class="ecw-pan ecw-photo-pan" tabindex="0">'+region(slide,['1456:117429'],(90,740,840,215),'选手头像透明背景与渐变底')+'</div>'
     copy = '<div class="ecw-priorities">'+''.join('<section class="ecw-mobile-copy"><h3><span class="ecw-priority ecw-priority-'+level+'">'+level+'</span>'+words(slide,head)+'</h3><p>'+words(slide,desc)+'</p></section>' for level,head,desc in [('P0','1450:68140','1450:68141'),('P2','1450:68148','1450:68149'),('P1','1450:68144','1450:68145')])+'</div>'
     return card+photo+copy
+
+
+def scale_metrics(slide):
+    nodes = {}
+    def visit(node):
+        if node.attrs.get('data-node-id'):
+            nodes[node.attrs['data-node-id']] = node
+        for child in node.children:
+            visit(child)
+    for root in Layers(slide['html']).roots:
+        visit(root)
+    def reuse(node_id, kind):
+        node = nodes[node_id]
+        original = slide['html'][node.start:node.end]
+        return original.replace('class="', 'class="ecw-scale-'+kind+' ', 1)
+    cards = []
+    for i,(ids,x,y,label) in enumerate(SCALE_METRICS):
+        card = i < 3
+        title,value,unit = ids[2:] if card else ids[1:]
+        cards.append('<section class="ecw-scale-metric is-open" aria-label="'+escape(label)+'">'+reuse(title,'label')+'<div class="ecw-scale-value-line">'+reuse(value,'value')+reuse(unit,'unit')+'</div></section>')
+    return '<div class="ecw-scale-content"><div class="ecw-scale-metrics">'+''.join(cards[:3])+'</div><h3 class="ecw-scale-subtitle">'+words(slide,'1451:77667')+'</h3><div class="ecw-scale-metrics">'+''.join(cards[3:])+'</div></div>'
 
 
 def story_copy(slide,index):
@@ -283,6 +304,7 @@ def content(original):
                 adapted = adapted.replace('抖音的选择','我的判断')
             hotspots = ''
             desktop_copy = '<div class="ecw-story-native-copy">'+story_copy(slide,index)+'</div>' if index in (3,4) else ''
+            scale_content = scale_metrics(slide) if index == 23 else ''
             tools = '<div class="ec-page-tools ecw-demo-tools" data-ec-page="es-page-08"><div><button type="button" data-ec-replay>重播动效</button><button type="button" data-ec-demo="teams">组建战队</button><button type="button" data-ec-demo="schedule">安排赛程</button></div></div>' if index == 6 else ''
             if index == 10:
                 tools = '<div class="ec-page-tools ecw-demo-tools" data-ec-page="es-page-12"><div><button type="button" data-ec-replay>重播动效</button><button type="button" data-ec-demo="rating">评星写评</button></div></div>'
@@ -297,7 +319,7 @@ def content(original):
                     for i,(label,screen,x,w,h) in enumerate(LIVE_STEPS))+'</div>'
             units.append(f'<section class="ecw-unit ecw-unit-{index}" aria-label="{escape(slide["name"].split(" / ")[-1])}">{desktop_copy}{heading}'
                 f'<figure class="ec-figure ecw-figure" id="es-page-{number}"{focus} data-ecw-start="{start}" style="--ecw-start:{start};--ecw-ratio:1920/{end-start}" aria-label="{escape(slide["name"])}" data-figma-id="{slide["id"]}">'
-                f'<div class="ec-canvas">{adapted}</div>{hotspots}<div class="ecw-mobile">{mobile(slide,index)}</div>'
+                f'<div class="ec-canvas">{adapted}</div>{hotspots}{scale_content}<div class="ecw-mobile">{mobile(slide,index)}</div>'
                 f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure>{tools}</section>')
         if first == 3:
             beat = '<div class="ecw-story-ai-beat">'+units[1]+'<div class="ecw-ai-scroll-space" aria-hidden="true"></div></div>'
