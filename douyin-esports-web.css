@@ -191,6 +191,8 @@ body.esports-web-case{--paper:#07070e;--ink:#f4f1fc;--muted:#b8aecb;--ecw-gutter
 .ecw-advancement-research{max-width:441px;margin:40px auto 0}
 .ecw-advancement-research>p{font:16px/1.8 'PingFang SC',sans-serif;color:#c8c0d5;text-align:center;margin:20px 0 0}
 .ecw-impact-primary{max-width:450px;margin:0 auto 28px}
+.ecw-impact-count{position:absolute;left:88px;top:280px;height:263px;display:flex;align-items:baseline;gap:24px;width:max-content;white-space:nowrap}
+.ecw-impact-count :is([data-node-id="1466:68514"],[data-node-id="1466:68515"]){position:static!important;inset:auto!important;width:auto!important;height:auto!important;margin:0!important;flex:none}
 .ecw-impact-phone{max-width:375px;margin:36px auto 40px}
 .ecw-impact-detail{min-width:600px}
 .ecw-impact-metrics{display:grid;gap:32px;margin:40px auto 0}
