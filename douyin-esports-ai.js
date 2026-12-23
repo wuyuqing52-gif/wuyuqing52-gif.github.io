@@ -75,7 +75,7 @@
  function generate(){
   if(!prompt.value.trim()){message('请先描述你想要的画面',true);return;}
   if(quota<=0){message('本次演示额度已用完，请刷新页面后重新体验。',true);return;}
-  if(assetError)prepareAssets(true);
+  if(assetError||!scene)prepareAssets(assetError);
   message('');genStart=clock;setState('generating');setChoice(0);scene?.draw(0,0,0,selection);wake();
  }
  function finish(){
@@ -178,15 +178,15 @@
  root.querySelector('[data-ai-reference]').addEventListener('change',event=>{const file=event.target.files[0];if(!file)return;takeover();if(file.size>10*1024*1024||!(/image\/(jpeg|png|webp)/.test(file.type)||/\.(jpe?g|png|webp)$/i.test(file.name))){message('请选择不超过 10MB 的 JPG / PNG / WEBP 静态图。',true);event.target.value='';return;}if(uploadURL)URL.revokeObjectURL(uploadURL);uploadURL=URL.createObjectURL(file);const img=root.querySelector('[data-ai-reference-preview]');img.src=uploadURL;img.hidden=false;root.querySelector('[data-ai-reference-label]').textContent=file.name+' · 仅本地预览';message('');});
  // This composition has explicit Figma dimensions. Global font readiness and
  // dozens of decorative native images are not prerequisites for opening a form.
- function prepareAssets(retry=false){
+ async function prepareAssets(retry=false){
   if(assetsPending)return;
   assetsPending=true;assetError=false;decoded=false;const attempt=retry?++assetAttempt:assetAttempt;
   root.dataset.aiAssets='loading';
   try{
-   if(!window.EsportsCoverAnimation)throw new Error('Missing AI cover animation');
+   if(!window.EsportsCoverAnimation)await EsportsLoading.script('scene',retry);
    if(!scene||retry)scene=EsportsCoverAnimation.create(root.querySelector('[data-ai-particles]'),{attempt});
    const artReady=Promise.all(choices.map(button=>{
-    const image=button.querySelector('img');
+    const image=button.querySelector('img');image.loading='eager';
     if(retry){const url=new URL(image.src);url.searchParams.set('ai_retry',String(attempt));image.src=url.href;}
     return image.decode();
    }));
@@ -197,7 +197,8 @@
   }catch(error){failed();}
   function failed(){assetsPending=false;assetError=true;root.dataset.aiAssets='error';scheduleLayout();wake();}
  }
- prepareAssets();
+ EsportsLoading.observe(beat,()=>prepareAssets());
+ EsportsLoading.observe(root,()=>prepareAssets());
  // Re-evaluate after initial DOM layout, not after window.load/fonts.ready.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   layoutReady=true;root.dataset.aiLayoutReady='true';scheduleLayout();

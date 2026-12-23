@@ -38,7 +38,7 @@ gate.resolve();await results(p);assert.deepEqual(errors,[]);console.log('PASS: b
  // If scripts arrive after the reader has left, do not pop over a different section.
  {const {p,errors}=await create(),gate=deferred();
   await p.route('**/esports-cover-animation.js*',async r=>{await gate.promise;await r.continue();});
-  try{await p.goto(base+'/work/douyin-esports.html?admin_preview=1',{waitUntil:'commit'});await p.waitForSelector('#es-impact',{state:'attached'});await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));gate.resolve();
+  try{await p.goto(base+'/work/douyin-esports.html?admin_preview=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiLayoutReady==='true');await p.waitForSelector('#es-impact',{state:'attached'});await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));gate.resolve();
    await p.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiLayoutReady==='true');await p.waitForTimeout(200);assert.equal(await p.locator('[data-ecw-ai]').getAttribute('data-ai-auto'),'waiting');await enter(p);await p.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiState==='generating');assert.deepEqual(errors,[]);console.log('PASS: late scripts keep first playback for return to the scene');
   }finally{gate.resolve();await p.close();}}
 }finally{await browser.close();}

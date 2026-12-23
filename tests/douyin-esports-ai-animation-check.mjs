@@ -10,7 +10,7 @@ try{
   const tag=width+(options.reducedMotion?'-reduced':''),p=await browser.newPage({viewport:{width,height},...options}),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('https://redbook-admin.**',r=>r.abort());await p.goto(base+'/work/douyin-esports.html?preview=ai-mesh&admin_preview=1');
   await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});
-  await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('[data-ecw-ai] img[src]')].map(i=>i.decode()));});
+  await p.evaluate(async()=>{await document.fonts.ready;});
   if(width>760&&!options.reducedMotion){
    await p.waitForFunction(()=>document.querySelector('[data-ecw-ai]').dataset.aiLayoutReady==='true');
    await p.evaluate(()=>{const b=document.querySelector('.ecw-story-ai-beat'),c=b.querySelector('.ecw-unit-4');scrollTo(0,scrollY+b.getBoundingClientRect().top-parseFloat(c.style.getPropertyValue('--ecw-ai-copy-top'))+60);});

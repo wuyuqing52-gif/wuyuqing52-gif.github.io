@@ -87,7 +87,7 @@ def body(slide, selected=None):
             if node.attrs.get('data-esports'):
                 kind = node.attrs['data-esports']
                 asset = 'card0' if kind == 'rating' else kind+'0'
-                return node.opening + f'<noscript><img src="/demos/esports/assets/{asset}.png" alt="{escape(kind)}演示初始界面" style="width:100%;height:auto"></noscript></div>'
+                return node.opening + f'<img class="ecw-demo-poster" src="/demos/esports/assets/{asset}.png" alt="{escape(kind)}演示初始界面" style="width:100%;height:auto"></div>'
             return source[node.start:node.end]
         pieces = []
         position = node.start + len(node.opening)
@@ -327,7 +327,7 @@ def content(original):
             units.append(f'<section class="ecw-unit ecw-unit-{index}" aria-label="{escape(slide["name"].split(" / ")[-1])}">{desktop_copy}{heading}'
                 f'<figure class="ec-figure ecw-figure" id="es-page-{number}"{focus} data-ecw-start="{start}" style="--ecw-start:{start};--ecw-ratio:1920/{end-start}" aria-label="{escape(slide["name"])}" data-figma-id="{slide["id"]}">'
                 f'<div class="ec-canvas">{adapted}</div>{hotspots}{scale_content}<div class="ecw-mobile">{mobile(slide,index)}</div>'
-                f'<template data-ecw-original><div class="ec-canvas">{slide["html"]}</div></template></figure>{tools}</section>')
+                f'</figure>{tools}</section>')
         if first == 3:
             beat = '<div class="ecw-story-ai-beat">'+units[1]+'<div class="ecw-ai-scroll-space" aria-hidden="true"></div></div>'
             units = ['<div class="ecw-story" aria-label="办赛策略与比赛头图，滚动切换"><div class="ecw-story-beats">'+units[0]+beat+'</div>'+story_visual(slides)+'</div>']+units[2:]
@@ -338,6 +338,13 @@ def content(original):
             band = 'discussion' if anchor == 'es-review' else 'impact'
             section = '<div class="ecw-band ecw-band-'+band+'">'+section+'</div>'
         sections.append(section)
+    def lazy_image(match):
+        tag = re.sub(r'\sloading="[^"]*"', '', match[0])
+        tag = re.sub(r'\sfetchpriority="[^"]*"', '', tag)
+        return tag[:-1]+' loading="lazy" decoding="async">' if 'decoding=' not in tag else tag[:-1]+' loading="lazy">'
+    sections = [re.sub(r'<img\b[^>]*>', lazy_image, section) for section in sections]
+    # The first designed content unit is critical, not a lazy placeholder.
+    sections[0] = re.sub(r'(<section class="ecw-unit ecw-unit-0".*?</section>)',lambda m:m[0].replace('loading="lazy"','loading="eager"'),sections[0],count=1,flags=re.S)
     nav = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor,label,_,_ in CHAPTERS)
     return '<main class="ecw-web" id="main"><div class="ecw-atmosphere" aria-hidden="true"></div><header class="ecw-wrap ecw-mast"><div class="ecw-mast-links"><a href="/#project-douyin-esports">← 返回精选作品</a><a href="/work/douyin-esports-slides.html">查看原版案例 ↗</a></div><p>CASE STUDY / '+ ' · '.join(escape(tag) for tag in ESPORTS_TAGS) +'</p><h1>抖音游戏赛事能力建设</h1></header>' \
         f'<nav class="ecw-nav" aria-label="案例章节"><div class="ecw-wrap">{nav}</div></nav><article class="ec-article">{"".join(sections)}</article></main>'
@@ -355,16 +362,20 @@ def apply_douyin_esports_web(output):
     (output/'work/douyin-esports-slides.html').write_text(page.replace('</head>','<meta name="robots" content="noindex"></head>'))
     result = re.sub(r'<main\b.*?</main>',lambda _:content(page),page,count=1,flags=re.S)
     result = result.replace('esports-case','esports-case esports-web-case',1)
-    # Fetch the small mesh before the reader reaches the AI beat; do not compete
-    # for bandwidth with high-priority downloads of all three large covers.
-    assets = '<link rel="preload" as="image" href="/assets/esports-ai/generation-grid-lossless.webp" fetchpriority="high">'
-    for name in ['douyin-esports-web.css','douyin-esports-web.js','douyin-esports-orbit.js','douyin-esports-ai.css','esports-cover-animation.js','douyin-esports-ai.js']:
+    # Preserve all originals in one on-demand resource, not 24 duplicate DOM templates.
+    original_data = (SOURCE/'douyin-esports-slides.json').read_bytes()
+    original_path = output/'assets/douyin-esports/original-artboards.json'
+    original_path.write_bytes(original_data)
+    module_map = {name:'/'+file+'?v='+sha256((SOURCE/file).read_bytes() if name=='scene' else (output/file).read_bytes()).hexdigest()[:12] for name,file in [('scene','esports-cover-animation.js'),('motion','demos/esports/motion.js'),('originals','assets/douyin-esports/original-artboards.json')]}
+    # These modules are discovered by the lightweight watcher near their content.
+    result = re.sub(r'<script\b[^>]*src="/(?:demos/esports/motion|douyin-esports)\.js[^>]*></script>','',result)
+    assets = '<script type="application/json" id="ecw-module-map">'+json.dumps(module_map,separators=(',',':'))+'</script>'
+    for name in ['esports-loading.js','douyin-esports-web-runtime.js','douyin-esports-web.css','douyin-esports-web.js','douyin-esports-orbit.js','douyin-esports-ai.css','douyin-esports-ai.js']:
         data = (SOURCE/name).read_bytes()
         (output/name).write_bytes(data)
         url = '/'+name+'?v='+sha256(data).hexdigest()[:12]
-        if name in ('esports-cover-animation.js','douyin-esports-ai.js'):
-            assets += f'<link rel="preload" as="script" href="{url}" fetchpriority="high">'
         assets += f'<link rel="stylesheet" href="{url}">' if name.endswith('.css') else f'<script src="{url}" defer></script>'
+    (output/'esports-cover-animation.js').write_bytes((SOURCE/'esports-cover-animation.js').read_bytes())
     path.write_text(result.replace('</head>',assets+'</head>'))
 
 

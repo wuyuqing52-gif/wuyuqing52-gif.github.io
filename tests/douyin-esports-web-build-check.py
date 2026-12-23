@@ -35,7 +35,10 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         esports_card = re.search(r'<article class="project" id="project-douyin-esports">.*?</article>',homepage,re.S)[0]
         assert '<div class="folder-tab">'+ESPORTS_TAGS[0]+'</div>' in esports_card
         assert page.count('class="ecw-unit ecw-unit-') == 24
-        assert page.count('template data-ecw-original') == 24
+        assert page.count('template data-ecw-original') == 0
+        assert (root/'dist/assets/douyin-esports/original-artboards.json').read_bytes() == originals
+        assert page.count('loading="lazy"') > 1000
+        assert len(page.encode()) < 6_500_000
         assert page.count('class="ec-figure ') == 24 and page.count('class="ec-figure"') == 0
         assert page.count('class="ecw-state"') == 7
         assert page.count('class="ecw-rating-path"') == 2
@@ -74,11 +77,17 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
             assert '/assets/esports-ai/'+cover in page
         assert page.count('/douyin-esports-ai.css?') == 1
         assert page.count('<script src="/douyin-esports-ai.js?') == 1
-        assert page.count('<script src="/esports-cover-animation.js?') == 1
+        assert page.count('<script src="/esports-cover-animation.js?') == 0
+        assert page.count('<script src="/esports-loading.js?') == 1
+        assert page.count('<script src="/douyin-esports-web-runtime.js?') == 1
+        module_map = json.loads(re.search(r'<script type="application/json" id="ecw-module-map">(.*?)</script>',page)[1])
+        assert set(module_map) == {'scene','motion','originals'}
+        for url in module_map.values():
+            assert (root/'dist'/url.split('?')[0].lstrip('/')).is_file()
         assert '/esports-title-particles.js?' not in page
-        assert '<link rel="preload" as="image" href="/assets/esports-ai/generation-grid-lossless.webp" fetchpriority="high">' in page
-        assert page.count('<link rel="preload" as="script" href="/esports-') == 1
-        assert page.count('<link rel="preload" as="script" href="/douyin-esports-ai.js?') == 1
+        assert '<link rel="preload" as="image" href="/assets/esports-ai/' not in page
+        assert page.count('<link rel="preload" as="script" href="/esports-') == 0
+        assert page.count('<link rel="preload" as="script" href="/douyin-esports-ai.js?') == 0
         assert (root/'dist/esports-cover-animation.js').read_bytes() == (root/'esports-cover-animation.js').read_bytes()
         assert (root/'dist/assets/esports-ai/generation-grid-lossless.webp').read_bytes().startswith(b'RIFF')
         assert b'<svg' in (root/'dist/assets/esports-ai/generation-streak.svg').read_bytes()
@@ -92,7 +101,7 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert (root/'dist/douyin-esports-art.css').read_bytes() == art
         assert main(original) == original_main, 'Full original presentation must stay byte-for-byte'
         for slide in json.loads(originals):
-            assert '<template data-ecw-original><div class="ec-canvas">'+slide['html']+'</div></template>' in page,slide['name']
+            assert '<div class="ec-canvas">'+slide['html']+'</div>' in original,slide['name']
         for asset in re.findall(r'(?:src|href)="(/[^"?#]+)',page):
             if asset != '/':
                 assert (root/'dist'/asset.lstrip('/')).exists(),asset
