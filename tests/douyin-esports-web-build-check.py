@@ -67,9 +67,18 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert 'data-ai-experience' not in page and 'data-ai-replay' not in page and 'data-ai-applied-status' not in page
         assert 'class="ecw-story-callout"' not in page and 'class="ecw-story-focus"' not in page
         assert page.count('data-ai-choice="') == 3
+        assert page.count('data-ai-output') == 1
+        assert page.count('data-ai-particles') == 1
+        assert 'ecw-ai-result-band' not in page
+        for cover in ['cover-blue.png','cover-purple.png','cover-ice.png']:
+            assert '/assets/esports-ai/'+cover in page
         assert page.count('/douyin-esports-ai.css?') == 1
         assert page.count('/douyin-esports-ai.js?') == 1
-        assert page.count('/esports-title-particles.js?') == 1
+        assert page.count('/esports-cover-animation.js?') == 1
+        assert '/esports-title-particles.js?' not in page
+        assert (root/'dist/esports-cover-animation.js').read_bytes() == (root/'esports-cover-animation.js').read_bytes()
+        assert (root/'dist/assets/esports-ai/generation-grid.png').read_bytes().startswith(b'\x89PNG')
+        assert b'<svg' in (root/'dist/assets/esports-ai/generation-streak.svg').read_bytes()
         assert '本地交互演示 · 不调用真实 AI 服务' in page
         assert page.count('data-redbook-runtime') and original.count('data-redbook-runtime')
         assert 'class="ecw-web"' not in original

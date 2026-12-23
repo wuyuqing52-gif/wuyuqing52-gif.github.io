@@ -356,7 +356,7 @@ def apply_douyin_esports_web(output):
     result = re.sub(r'<main\b.*?</main>',lambda _:content(page),page,count=1,flags=re.S)
     result = result.replace('esports-case','esports-case esports-web-case',1)
     assets = ''
-    for name in ['douyin-esports-web.css','douyin-esports-web.js','douyin-esports-orbit.js','douyin-esports-ai.css','esports-title-particles.js','douyin-esports-ai.js']:
+    for name in ['douyin-esports-web.css','douyin-esports-web.js','douyin-esports-orbit.js','douyin-esports-ai.css','esports-cover-animation.js','douyin-esports-ai.js']:
         data = (SOURCE/name).read_bytes()
         (output/name).write_bytes(data)
         url = '/'+name+'?v='+sha256(data).hexdigest()[:12]
