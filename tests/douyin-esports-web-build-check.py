@@ -2,6 +2,8 @@
 from pathlib import Path
 from html import unescape
 import json
+import ctypes
+import os
 import re
 import shutil
 import subprocess
@@ -19,7 +21,17 @@ main = lambda page: re.search(r'<main\b.*?</main>',page,re.S)[0]
 figure = lambda page,number: re.search(r'<figure\b[^>]*id="es-page-'+number+r'".*?</figure>',page,re.S)[0]
 with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
     root = Path(temporary)/'site'
-    shutil.copytree(source,root,ignore=shutil.ignore_patterns('.git','__pycache__','outputs'))
+    def copy_for_test(src,dst):
+        # APFS copy-on-write avoids duplicating the 720MB fixture on a full disk.
+        if sys.platform=='darwin':
+            clone=ctypes.CDLL('/usr/lib/libSystem.B.dylib',use_errno=True).clonefile
+            clone.argtypes=(ctypes.c_char_p,ctypes.c_char_p,ctypes.c_int)
+            clone.restype=ctypes.c_int
+            if clone(os.fsencode(src),os.fsencode(dst),0)==0:
+                shutil.copystat(src,dst)
+                return dst
+        return shutil.copy2(src,dst)
+    shutil.copytree(source,root,ignore=shutil.ignore_patterns('.git','__pycache__','outputs','output'),copy_function=copy_for_test)
     previous = None
     originals = (root/'douyin-esports-slides.json').read_bytes()
     original_main = main((root/'dist/work/douyin-esports-slides.html').read_text())
@@ -67,7 +79,11 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert page.count('class="ecw-ai-panel"') == 1
         assert page.count('class="ecw-create-window"') == 1
         assert 'class="ecw-ai-controls"' not in page
-        assert 'data-ai-experience' not in page and 'data-ai-replay' not in page and 'data-ai-applied-status' not in page
+        assert 'data-ai-experience' not in page and 'data-ai-applied-status' not in page
+        assert page.count('data-ai-replay') == 1
+        assert '重播 AI 生图演示' in page
+        css=(root/'dist/douyin-esports-ai.css').read_text()
+        assert '#e53256' not in css and '/assets/esports-ai/b37f9a57e5347a2b.png' not in css
         assert 'class="ecw-story-callout"' not in page and 'class="ecw-story-focus"' not in page
         assert page.count('data-ai-choice="') == 3
         assert page.count('data-ai-output') == 1
