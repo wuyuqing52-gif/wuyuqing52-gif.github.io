@@ -42,7 +42,7 @@ try{
   await p.locator('.ecw-ai-panel').screenshot({path:out+'/'+tag+'-results.png'});
   await p.locator('[data-ai-submit]').click();
   assert.equal(await p.locator('[data-ecw-ai]').getAttribute('data-ai-applied'),'2');assert.ok(await p.locator('[data-ecw-ai] .ecw-ai-cover-layer img').count()>0);
-  assert.ok((await p.locator('[data-ecw-ai] .ecw-ai-cover-layer img').first().getAttribute('src')).endsWith('cover-ice.png'));
+  assert.ok((await p.locator('[data-ecw-ai] .ecw-ai-cover-layer img').first().getAttribute('src')).endsWith('cover-ice-lossless.webp'));
   assert.ok(await p.locator('.ecw-ai-panel').isHidden());
   if(width>760&&!options.reducedMotion){
    assert.equal(await p.locator('[data-ecw-ai]').getAttribute('data-ai-pair-released'),'true');

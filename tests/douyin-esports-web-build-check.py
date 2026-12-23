@@ -70,14 +70,17 @@ with tempfile.TemporaryDirectory(prefix='esports-web-build-') as temporary:
         assert page.count('data-ai-output') == 1
         assert page.count('data-ai-particles') == 1
         assert 'ecw-ai-result-band' not in page
-        for cover in ['cover-blue.png','cover-purple.png','cover-ice.png']:
+        for cover in ['cover-blue-lossless.webp','cover-purple-lossless.webp','cover-ice-lossless.webp']:
             assert '/assets/esports-ai/'+cover in page
         assert page.count('/douyin-esports-ai.css?') == 1
-        assert page.count('/douyin-esports-ai.js?') == 1
-        assert page.count('/esports-cover-animation.js?') == 1
+        assert page.count('<script src="/douyin-esports-ai.js?') == 1
+        assert page.count('<script src="/esports-cover-animation.js?') == 1
         assert '/esports-title-particles.js?' not in page
+        assert '<link rel="preload" as="image" href="/assets/esports-ai/generation-grid-lossless.webp" fetchpriority="high">' in page
+        assert page.count('<link rel="preload" as="script" href="/esports-') == 1
+        assert page.count('<link rel="preload" as="script" href="/douyin-esports-ai.js?') == 1
         assert (root/'dist/esports-cover-animation.js').read_bytes() == (root/'esports-cover-animation.js').read_bytes()
-        assert (root/'dist/assets/esports-ai/generation-grid.png').read_bytes().startswith(b'\x89PNG')
+        assert (root/'dist/assets/esports-ai/generation-grid-lossless.webp').read_bytes().startswith(b'RIFF')
         assert b'<svg' in (root/'dist/assets/esports-ai/generation-streak.svg').read_bytes()
         assert '本地交互演示 · 不调用真实 AI 服务' in page
         assert page.count('data-redbook-runtime') and original.count('data-redbook-runtime')

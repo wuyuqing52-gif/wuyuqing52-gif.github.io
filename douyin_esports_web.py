@@ -355,11 +355,15 @@ def apply_douyin_esports_web(output):
     (output/'work/douyin-esports-slides.html').write_text(page.replace('</head>','<meta name="robots" content="noindex"></head>'))
     result = re.sub(r'<main\b.*?</main>',lambda _:content(page),page,count=1,flags=re.S)
     result = result.replace('esports-case','esports-case esports-web-case',1)
-    assets = ''
+    # Fetch the small mesh before the reader reaches the AI beat; do not compete
+    # for bandwidth with high-priority downloads of all three large covers.
+    assets = '<link rel="preload" as="image" href="/assets/esports-ai/generation-grid-lossless.webp" fetchpriority="high">'
     for name in ['douyin-esports-web.css','douyin-esports-web.js','douyin-esports-orbit.js','douyin-esports-ai.css','esports-cover-animation.js','douyin-esports-ai.js']:
         data = (SOURCE/name).read_bytes()
         (output/name).write_bytes(data)
         url = '/'+name+'?v='+sha256(data).hexdigest()[:12]
+        if name in ('esports-cover-animation.js','douyin-esports-ai.js'):
+            assets += f'<link rel="preload" as="script" href="{url}" fetchpriority="high">'
         assets += f'<link rel="stylesheet" href="{url}">' if name.endswith('.css') else f'<script src="{url}" defer></script>'
     path.write_text(result.replace('</head>',assets+'</head>'))
 

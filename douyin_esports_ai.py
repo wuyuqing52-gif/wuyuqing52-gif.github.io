@@ -4,12 +4,12 @@ from html import escape
 ASSETS = '/assets/esports-ai/'
 TITLE = '大仙杯赏金挑战赛'
 PROMPT = '以「大仙杯赏金挑战赛」为大标题，搭配醒目的金属字体。蓝紫色电竞舞台，中央放置奖杯，两侧留白。'
-COVERS = [('蓝焰银翼','cover-blue.png'),('紫环金焰','cover-purple.png'),('冰晶王冠','cover-ice.png')]
+COVERS = [('蓝焰银翼','cover-blue-lossless.webp'),('紫环金焰','cover-purple-lossless.webp'),('冰晶王冠','cover-ice-lossless.webp')]
 
 
 def art(index=0):
     name,file = COVERS[index]
-    return f'<div class="ecw-ai-art ecw-ai-art-{index}" role="img" aria-label="{TITLE} · {name}" data-ai-cover="{index}"><img src="{ASSETS}{file}" alt="" decoding="async"></div>'
+    return f'<div class="ecw-ai-art ecw-ai-art-{index}" role="img" aria-label="{TITLE} · {name}" data-ai-cover="{index}"><img src="{ASSETS}{file}" alt="" decoding="async" fetchpriority="low"></div>'
 
 
 
